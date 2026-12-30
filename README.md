@@ -2,7 +2,7 @@
 
 ![GRAD Birds — 13 Species](Docs/birds/avatars/GRAD_Birds_Avatars_PR.png)
 
-**GRAD Birds** is a standalone ambient avifauna addon for **Arma Reforger** (depends only on base-game `ArmaReforger`). It replaces fixed-curve ambient birds with 13 species of custom-modeled, animated, and voiced birds featuring natural flocking, perching, nesting, carrion feeding, ballistics/hit reactions, and full Game Master support on any terrain.
+Ambient addon for **Arma Reforger**. It replaces fixed-curve ambient birds with 13 species of custom-modeled, animated, and voiced birds featuring natural flocking, perching, nesting, carrion feeding, ballistics/hit reactions, and Game Master support on any terrain.
 
 ---
 
