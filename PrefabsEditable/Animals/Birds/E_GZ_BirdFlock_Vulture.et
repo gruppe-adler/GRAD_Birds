@@ -23,7 +23,7 @@ GZ_BirdFlock : "{6A356DC58D84B799}Prefabs/Animals/Birds/GZ_BirdFlock_Vulture.et"
    m_bStatic 0
    m_Flags 65
   }
-  RplComponent "{6B300E06ED2AA333}" {
+  RplComponent "{6B3343E06F24480E}" {
   }
   Hierarchy "{6B3086F3E141D005}" {
   }

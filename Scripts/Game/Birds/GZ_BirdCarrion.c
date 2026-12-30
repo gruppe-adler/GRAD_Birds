@@ -94,7 +94,7 @@ class GZ_BirdCarrion
 	//! \param old  died before this player joined: the birds come at once
 	static void Report(IEntity body, bool old)
 	{
-		if (!body || System.IsConsoleApp() || !GZ_BirdPlay.In(body))
+		if (!body || !GZ_BirdPlay.In(body))
 			return;
 
 		foreach (GZ_Carcass known : s_aDead)
@@ -167,6 +167,7 @@ class GZ_BirdPeople
 modded class SCR_CharacterControllerComponent
 {
 	protected bool m_bGZ_GrenadeHooked;
+	protected bool m_bGZ_ShotHooked;
 
 	//------------------------------------------------------------------------------------------------
 	override void OnInit(IEntity owner)
@@ -188,6 +189,18 @@ modded class SCR_CharacterControllerComponent
 				m_bGZ_GrenadeHooked = true;
 			}
 		}
+		else
+		{
+			// without a screen there are no muzzle effects: shots and grenades of soldiers without a player are heard here
+			EventHandlerManagerComponent handlers = EventHandlerManagerComponent.Cast(owner.FindComponent(EventHandlerManagerComponent));
+			if (handlers)
+			{
+				handlers.RegisterScriptHandler("OnProjectileShot", this, GZ_OnProjectileShot);
+				handlers.RegisterScriptHandler("OnGrenadeThrown", this, GZ_OnGrenadeThrown);
+				m_bGZ_ShotHooked = true;
+				m_bGZ_GrenadeHooked = true;
+			}
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -202,11 +215,26 @@ modded class SCR_CharacterControllerComponent
 			{
 				EventHandlerManagerComponent events = EventHandlerManagerComponent.Cast(owner.FindComponent(EventHandlerManagerComponent));
 				if (events)
+				{
 					events.RemoveScriptHandler("OnGrenadeThrown", this, GZ_OnGrenadeThrown);
+					if (m_bGZ_ShotHooked)
+						events.RemoveScriptHandler("OnProjectileShot", this, GZ_OnProjectileShot);
+				}
+				m_bGZ_ShotHooked = false;
 				m_bGZ_GrenadeHooked = false;
 			}
 		}
 		super.OnDelete(owner);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void GZ_OnProjectileShot(int playerID, BaseWeaponComponent weapon, IEntity entity)
+	{
+		IEntity body = GetCharacter();
+		if (!body)
+			return;
+		GZ_BirdHits.HearShot(body.GetOrigin(), body);
+		GZ_BirdHits.Track(entity, body);
 	}
 
 	//------------------------------------------------------------------------------------------------

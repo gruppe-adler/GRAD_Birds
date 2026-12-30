@@ -40,7 +40,7 @@ Ambient addon for **Arma Reforger**. It replaces fixed-curve ambient birds with 
 
 - **Natural Flight & Ground Simulation**
   - Neighbour-based boid steering, thermal soaring, hovering, rolling dives, prey stoops, raptor mobbing, dust baths, and sentry watch.
-  - Automatic perching on powerlines (`GZ_BirdWires`), poles, rooftops, ledges, and terrain — with biomechanically driven walking/hopping (`GZ_BirdLegs`), articulated toe gripping (`GZ_BirdGrip`), smooth wing-folding (`GZ_BirdFolds`), and head/tail/wingtip air response (`GZ_BirdPose`).
+  - Automatic perching on powerlines (`GZ_BirdWires`), poles, rooftops, ledges, and terrain — with biomechanically driven walking/hopping (`GZ_BirdLegs`), articulated toe gripping (`GZ_BirdGrip`), smooth wing-folding, stretching and flapping on the ground and on wires (`GZ_BirdFolds`), and head/tail/wingtip air response (`GZ_BirdPose`).
   - Dynamic carrion hierarchy (`GZ_BirdCarrion`): crows, magpies, vultures, and eagles discover fallen players/AI outdoors, circle overhead, land in rank order, and feed.
 - **Procedural Nests & Homing**
   - 13 species-accurate multi-material PBR nest prefabs placed automatically on eaves, ledges, trees/poles, cliff crags, or ground scrapes (`GZ_BirdNests`) with zero manual placement required.
@@ -50,10 +50,11 @@ Ambient addon for **Arma Reforger**. It replaces fixed-curve ambient birds with 
   - Live-editable attributes (replicated in multiplayer): **Bird Count**, **Roam Radius**, **Home Nests**, **Nest Return Tendency**, **Flee Distance**, **Call Interval**, **Flight Style**, and **Independent Rhythm**.
 - **Audio & Ballistics**
   - Species-specific calls and songs with audio-driven animated beaks (`GZ_BirdBeak`), plus state- and distance-gated wingbeat, takeoff, and landing audio — quiet at distance, audible up close (~9–12 m) or when startled, with heavy close-pass feather rattling for vultures and eagles.
-  - Gunshot, explosion, vehicle, and rotor hit detection (`GZ_BirdHits`): grazing bumps trigger panicked flight with feather trails; kills leave falling bodies; direct high-energy bursts scatter wind-drifted feathers. Player hits and explosions relay cleanly across multiplayer clients within 700 m.
+  - Gunshot, explosion, vehicle, and rotor hit detection (`GZ_BirdHits`): grazing bumps trigger panicked flight with feather trails; kills leave falling bodies; direct high-energy bursts scatter wind-drifted feathers, flesh, blood and torn wings, tails and heads. A player's hits are decided on their own machine and passed on by the server.
   - Perch and flight droppings decals (`GZ_BirdDroppings`, capped and auto-cleaned).
 - **Performance & Multiplayer Design**
-  - Purely client-side bird simulation with zero dedicated-server flight CPU overhead; shared flock fly/sit rhythm and goals stay aligned across clients from server time + seed without position streaming.
+  - The server decides: waypoints, frights, take-offs, landing places, special flights, steps on the ground, calls and hits. Players' machines only steer, animate and play sounds, so everybody sees the same birds do the same things. Positions are not streamed, only decisions.
+  - The server simulates a flock only while a player is near it, without models on a dedicated server.
   - Distance-based spawn/despawn per species (220 m for sparrows up to 1,200 m for vultures) and frustum-aware update throttling.
 
 ---

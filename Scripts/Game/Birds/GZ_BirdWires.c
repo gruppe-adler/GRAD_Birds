@@ -223,7 +223,7 @@ modded class SCR_PowerPole
 	//------------------------------------------------------------------------------------------------
 	void SCR_PowerPole(IEntitySource src, IEntity parent)
 	{
-		if (!src || System.IsConsoleApp() || !GZ_BirdPlay.In(this))
+		if (!src || !GZ_BirdPlay.In(this))
 			return;
 
 		m_vBirdPole = GZ_BirdWires.AddPole(src);

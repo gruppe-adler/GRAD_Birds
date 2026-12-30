@@ -23,7 +23,7 @@ GZ_BirdFlock : "{6ACE5D8749C56C1F}Prefabs/Animals/Birds/GZ_BirdFlock_Eagle.et" {
    m_bStatic 0
    m_Flags 65
   }
-  RplComponent "{6B306DC43C9E0720}" {
+  RplComponent "{6B3343E06F24480E}" {
   }
   Hierarchy "{6B3095B6CCD9A851}" {
   }

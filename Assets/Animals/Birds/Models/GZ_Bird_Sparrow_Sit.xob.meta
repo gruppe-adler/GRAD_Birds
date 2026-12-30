@@ -4,9 +4,13 @@ MetaFileClass {
   FBXResourceClass PC {
    ExportSkinning 1
    MaterialAssigns {
-    MaterialAssignClass "{6B75DA753A774B34}" {
+    MaterialAssignClass "{6B5CFEB86B327735}" {
      SourceMaterial "GZ_Bird_Sparrow_Sit"
      AssignedMaterial "{6BBA7CDDA5283BDE}Assets/Animals/Birds/Data/GZ_Bird_Sparrow_Sit_Body.emat"
+    }
+    MaterialAssignClass "{6BB7C7962B6DC7CF}" {
+     SourceMaterial "GZ_Bird_Sparrow"
+     AssignedMaterial "{6B3B10807DBAEF08}Assets/Animals/Birds/Data/GZ_Bird_Sparrow_Body.emat"
     }
    }
    MeshParams {

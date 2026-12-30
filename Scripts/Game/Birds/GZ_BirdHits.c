@@ -3,7 +3,7 @@ enum GZ_EBirdHit
 {
 	BUMP,	//!< a graze or a push: it panics and loses feathers on its way
 	KILL,	//!< dead in one piece: it falls and stays lying
-	BURST	//!< nothing left but feathers
+	BURST	//!< torn to pieces: feathers, flesh and blood
 }
 
 //! A projectile on its way
@@ -47,15 +47,44 @@ class GZ_BirdBody
 	float m_fSpin;		// rad/s
 	float m_fAge;
 	float m_fLies = -1;	// s since it came down, -1 = still falls
+	float m_fStain;		// m, the blood below it
+}
+
+//! Blood on its way to the ground, a wall or a vehicle. It is not seen, the stain it leaves is
+class GZ_BirdBlood
+{
+	vector m_vPos;
+	vector m_vVel;
+	float m_fAge;
+	float m_fSize;		// m, the stain
+	bool m_bSplash;
+}
+
+//! A torn off wing, tail or head. It flies off, tumbles and stays where it falls
+class GZ_BirdBit
+{
+	IEntity m_Entity;
+	vector m_vPos;
+	vector m_vVel;
+	vector m_vMiddle;	// m at scale 1, where the piece is in its model
+	vector m_vAhead;
+	vector m_vUp;
+	vector m_vAxis;
+	float m_fSpin;		// rad/s
+	float m_fSize;
+	float m_fDrag;		// wings sail, a head falls
+	float m_fAge;
+	float m_fStain;
+	bool m_bLies;
 }
 
 class GZ_BirdHitsClass : GenericEntityClass
 {
 }
 
-//! What hits birds: projectiles, explosions, vehicles and rotors. The birds have no bodies in the game's physics, they exist on every player's machine alone.
-//! So each machine compares the paths of projectiles and vehicles with its own birds.
-//! Vehicles: every machine for itself, from what is to be seen there. Projectiles of players: the machine of the shooter decides and tells the others.
+//! What hits birds: projectiles, explosions, vehicles and rotors. The birds have no bodies in the game's physics,
+//! so the paths of projectiles and vehicles are compared with the birds.
+//! Bullets of a player: his machine decides, because he aims at the birds he sees, and tells the server. Everything else, also explosions, the server decides.
 class GZ_BirdHits : GenericEntity
 {
 	static const float RANGE = 600;				//!< m from the camera, further away nothing is looked at
@@ -65,6 +94,21 @@ class GZ_BirdHits : GenericEntity
 	static const int MAX_SHOTS = 60;
 	static const int MAX_BODIES = 12;
 	protected static const ResourceName BLOOD = "{6B2F714AEBE494CF}Particles/Animals/Feathers/GZ_Blood_Hit.ptc";
+	protected static const ref array<ResourceName> SPLASHES = {
+		"{6B2F478758E8D0F0}Particles/Animals/Feathers/GZ_Blood_StainA.emat",
+		"{6B2F27209C6B19A7}Particles/Animals/Feathers/GZ_Blood_StainB.emat"
+	};
+	protected static const ResourceName SPOT = "{6B2F08AB6ACF6F77}Particles/Animals/Feathers/GZ_Blood_StainSmall.emat";
+	static const int MAX_BLOOD = 50;			//!< drops in the air at the same time
+	static const int MAX_STAINS = 80;			//!< at the same time, the oldest goes first
+	static const float STAIN_TIME = 600;		//!< s
+	static const float STAIN_RANGE = 80;		//!< m from the camera, further away nobody sees them
+	protected static const float BIG_WING = 0.55;	//!< m, half the span: such a wing never flies off whole
+	protected static const float WHOLE_WING = 0.15;	//!< chance of the smaller ones
+	protected static const int MAX_BURSTS = 14;		//!< clouds of feathers within BURST_TIME: 140 at once took half of the pictures per second
+	protected static const float BURST_TIME = 3000;	//!< ms
+	static const int MAX_BITS = 60;				//!< torn off pieces, the oldest goes first
+	static const float BIT_TIME = 180;			//!< s
 	static const float LIE_TIME = 240;			//!< s a dead bird lies there at least
 
 	static ref array<Vehicle> s_aVehicles = {};	//!< all on this machine
@@ -75,10 +119,17 @@ class GZ_BirdHits : GenericEntity
 	protected ref array<ref GZ_BirdShot> m_aShots = {};
 	protected ref array<ref GZ_BirdVehicle> m_aMoving = {};
 	protected ref array<ref GZ_BirdBody> m_aBodies = {};
+	protected ref array<ref GZ_BirdBlood> m_aBlood = {};
+	protected ref array<ref GZ_BirdBit> m_aBits = {};
+	protected ref array<float> m_aBursts = {};	// ms, world time of the last clouds of feathers
+	protected float m_fStainsFrom;              // ms, world time
+	protected ref array<Decal> m_aStains = {};
+	protected ref array<float> m_aStainAges = {};
+	protected static ref array<ref Resource> s_aLoaded;		// kept, else the first stain is a black square for a moment
 	protected ref array<ParticleEffectEntity> m_aTrails = {};	// effects that go along with a bird
 	protected ref array<IEntity> m_aTrailBirds = {};
+	// never with ExcludeArray: a TraceParam that is used again keeps every list it was ever given, and each trace gets slower than the one before
 	protected ref TraceParam m_Trace = new TraceParam();
-	protected ref array<IEntity> m_aExclude = {};
 	protected float m_fVehicleWait;
 	protected vector m_vCamera;
 
@@ -111,6 +162,11 @@ class GZ_BirdHits : GenericEntity
 				if (body && body.m_Entity)
 					SCR_EntityHelper.DeleteEntityAndChildren(body.m_Entity);
 			}
+			foreach (GZ_BirdBit bit : m_aBits)
+			{
+				if (bit && bit.m_Entity)
+					SCR_EntityHelper.DeleteEntityAndChildren(bit.m_Entity);
+			}
 			foreach (ParticleEffectEntity trail : m_aTrails)
 			{
 				if (trail)
@@ -118,6 +174,10 @@ class GZ_BirdHits : GenericEntity
 			}
 		}
 		m_aBodies.Clear();
+		m_aBits.Clear();
+		m_aBlood.Clear();
+		m_aStains.Clear();
+		m_aStainAges.Clear();
 		m_aTrails.Clear();
 		m_aTrailBirds.Clear();
 		m_aShots.Clear();
@@ -128,7 +188,7 @@ class GZ_BirdHits : GenericEntity
 	//! The entity that does it, or null where there are no birds. The flocks call this when they appear
 	static GZ_BirdHits Get()
 	{
-		if (System.IsConsoleApp() || !GZ_BirdPlay.In(null))
+		if (!GZ_BirdPlay.In(null))
 			return null;
 
 		BaseWorld world = GetGame().GetWorld();
@@ -148,6 +208,39 @@ class GZ_BirdHits : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! All vehicles near the birds with their speed, or null
+	static array<ref GZ_BirdVehicle> GetMoving()
+	{
+		if (!s_Instance)
+			return null;
+		return s_Instance.m_aMoving;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A weapon was fired. The server decides who is afraid of it; it does not see muzzle effects itself when it has no screen, so the shooter tells it
+	static void HearShot(vector pos, IEntity shooter)
+	{
+		GZ_BirdFlock.ReportShot(pos);
+		if (Replication.IsServer() || !shooter || !GZ_BirdFlock.AnyShown())
+			return;
+
+		SCR_PlayerController me = SCR_PlayerController.Cast(GetGame().GetPlayerController());
+		int local = SCR_PlayerController.GetLocalPlayerId();
+		if (me && local > 0 && ShooterOf(shooter.GetRootParent()) == local)
+			me.GZ_TellBirdShot(pos);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Close enough to somebody who can see birds
+	protected bool InRange(vector pos, float range)
+	{
+		if (!Replication.IsServer())
+			return vector.DistanceSq(pos, m_vCamera) < range * range;
+		vector eye;
+		return GZ_BirdEyes.NearestSq(pos, eye) < range * range;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! A weapon was fired or a grenade thrown
 	//! \param shooter  the weapon or the person: it does not stop its own bullet
 	static void Track(IEntity projectile, IEntity shooter)
@@ -156,7 +249,7 @@ class GZ_BirdHits : GenericEntity
 			return;
 
 		GZ_BirdHits all = Get();
-		if (!all || all.m_aShots.Count() >= MAX_SHOTS || vector.DistanceSq(projectile.GetOrigin(), all.m_vCamera) > RANGE * RANGE * 4)
+		if (!all || all.m_aShots.Count() >= MAX_SHOTS || !all.InRange(projectile.GetOrigin(), RANGE * 2))
 			return;
 
 		foreach (GZ_BirdShot known : all.m_aShots)
@@ -193,10 +286,10 @@ class GZ_BirdHits : GenericEntity
 		if (shot.m_fBlast > 0)
 			shot.m_Trigger = BaseTriggerComponent.Cast(projectile.FindComponent(BaseTriggerComponent));
 
-		// only the shooter's machine decides about the shots of a player
+		// only the shooter's machine decides about the shots of a player, and only the server about all others
 		int player = ShooterOf(shot.m_Shooter);
 		int local = SCR_PlayerController.GetLocalPlayerId();
-		if (player > 0 && local > 0 && player != local)
+		if (player > 0 && player != local || player <= 0 && !Replication.IsServer())
 			return;
 		shot.m_bOurs = player > 0 && player == local;
 
@@ -281,14 +374,37 @@ class GZ_BirdHits : GenericEntity
 		if (timeSlice <= 0 || GZ_BirdPlay.Gone())
 			return;
 
-		vector camera[4];
-		GetWorld().GetCurrentCamera(camera);
-		m_vCamera = camera[3];
+		if (!System.IsConsoleApp())
+		{
+			vector camera[4];
+			GetWorld().GetCurrentCamera(camera);
+			m_vCamera = camera[3];
+		}
 
 		for (int i = m_aBodies.Count() - 1; i >= 0; i--)
 		{
 			if (!MoveBody(m_aBodies[i], timeSlice))
 				m_aBodies.Remove(i);
+		}
+
+		for (int bit = m_aBits.Count() - 1; bit >= 0; bit--)
+		{
+			if (!MoveBit(m_aBits[bit], timeSlice))
+				m_aBits.RemoveOrdered(bit);
+		}
+		for (int d = m_aBlood.Count() - 1; d >= 0; d--)
+		{
+			if (!MoveBlood(m_aBlood[d], timeSlice))
+				m_aBlood.Remove(d);
+		}
+		for (int e = m_aStainAges.Count() - 1; e >= 0; e--)
+		{
+			m_aStainAges[e] = m_aStainAges[e] + timeSlice;
+			if (m_aStainAges[e] < STAIN_TIME - 5)
+				continue;
+			// the engine takes it away
+			m_aStainAges.RemoveOrdered(e);
+			m_aStains.RemoveOrdered(e);
 		}
 
 		for (int n = m_aTrails.Count() - 1; n >= 0; n--)
@@ -321,7 +437,7 @@ class GZ_BirdHits : GenericEntity
 		{
 			m_aShots.Clear();
 			m_aMoving.Clear();
-			if (m_aBodies.IsEmpty() && m_aTrails.IsEmpty())
+			if (m_aBodies.IsEmpty() && m_aBits.IsEmpty() && m_aTrails.IsEmpty() && m_aBlood.IsEmpty() && m_aStains.IsEmpty())
 				ClearEventMask(EntityEvent.FRAME);
 			return;
 		}
@@ -332,6 +448,9 @@ class GZ_BirdHits : GenericEntity
 				m_aShots.Remove(k);
 		}
 
+		// only the server looks at vehicles
+		if (!Replication.IsServer())
+			return;
 		m_fVehicleWait -= timeSlice;
 		if (m_fVehicleWait <= 0)
 		{
@@ -404,7 +523,6 @@ class GZ_BirdHits : GenericEntity
 			m_Trace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
 			m_Trace.LayerMask = EPhysicsLayerDefs.Projectile;
 			m_Trace.Exclude = shot.m_Shooter;
-			m_Trace.ExcludeArray = null;
 			bend = from + (bend - from) * GetWorld().TraceMove(m_Trace, FilterShot);
 			m_Trace.Exclude = null;
 			if (!alive)
@@ -428,11 +546,13 @@ class GZ_BirdHits : GenericEntity
 
 		if (!alive && shot.m_fBlast > 0)
 		{
-			GZ_BirdFlock.TestBlast(to, shot.m_fBlast);
-			if (shot.m_bOurs)
-				Tell(to, vector.Zero, -1, shot.m_fBlast);
+			SCR_PlayerController me = SCR_PlayerController.Cast(GetGame().GetPlayerController());
+			if (Replication.IsServer())
+				GZ_BirdFlock.TestBlast(to, shot.m_fBlast);
+			else if (me)
+				me.GZ_TellBirdBlast(to, shot.m_fBlast);
 		}
-		return alive && shot.m_fAge < 60 && vector.DistanceSq(to, m_vCamera) < RANGE * RANGE * 9;
+		return alive && shot.m_fAge < 60 && InRange(to, RANGE * 3);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -448,7 +568,7 @@ class GZ_BirdHits : GenericEntity
 	{
 		for (int i = m_aMoving.Count() - 1; i >= 0; i--)
 		{
-			if (!m_aMoving[i].m_Entity || vector.DistanceSq(m_aMoving[i].m_Entity.GetOrigin(), m_vCamera) > RANGE * RANGE)
+			if (!m_aMoving[i].m_Entity || !InRange(m_aMoving[i].m_Entity.GetOrigin(), RANGE))
 				m_aMoving.Remove(i);
 		}
 
@@ -460,7 +580,7 @@ class GZ_BirdHits : GenericEntity
 				s_aVehicles.Remove(k);
 				continue;
 			}
-			if (vector.DistanceSq(vehicle.GetOrigin(), m_vCamera) > RANGE * RANGE)
+			if (!InRange(vehicle.GetOrigin(), RANGE))
 				continue;
 
 			bool known = false;
@@ -538,6 +658,9 @@ class GZ_BirdHits : GenericEntity
 		body.m_vAhead = ahead;
 		body.m_vUp = vector.Up;
 		body.m_fSize = size;
+		vector low, high;
+		entity.GetBounds(low, high);
+		body.m_fStain = Math.Clamp((high[2] - low[2]) * size * 0.8, 0.12, 0.7);
 		body.m_fSpin = Math.RandomFloat(1.5, 4);
 		if (Math.RandomFloat01() < 0.5)
 			body.m_fSpin = -body.m_fSpin;
@@ -587,12 +710,11 @@ class GZ_BirdHits : GenericEntity
 			float speed = body.m_vVel.Length();
 			body.m_vVel = body.m_vVel - body.m_vVel * Math.Min(speed * 9.81 / (fastest * fastest) * dt, 1) - vector.Up * (9.81 * dt);
 			vector next = body.m_vPos + body.m_vVel * dt;
-			m_aExclude.Clear();
+			m_Trace.Exclude = null;
 			m_Trace.Start = body.m_vPos;
 			m_Trace.End = next;
 			m_Trace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
 			m_Trace.LayerMask = EPhysicsLayerDefs.Projectile;
-			m_Trace.ExcludeArray = m_aExclude;
 			float part = GetWorld().TraceMove(m_Trace, null);
 			if (part < 1)
 			{
@@ -643,6 +765,221 @@ class GZ_BirdHits : GenericEntity
 		body.m_vUp = normal;
 		body.m_vVel = vector.Zero;
 		body.m_Anim.SetIntVariable(body.m_iVarMove, 0);
+		Drip(body.m_vPos + normal * 0.1, normal * -2, body.m_fStain, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Tears a bird apart. The wings break at the joints of the hand, a whole one is rare and big birds never lose one: a wing of two metres that sails
+	//! through the air looks like a toy. Tail and head fly off in one piece
+	//! \param way  m/s, where they fly to
+	static void Tear(VObject model, vector pos, vector ahead, vector way, float size)
+	{
+		if (!model || System.IsConsoleApp())
+			return;
+		GZ_BirdHits all = Get();
+		if (!all || vector.DistanceSq(pos, all.m_vCamera) > STAIN_RANGE * STAIN_RANGE)
+			return;
+
+		float span = 0.3 * size;
+		GZ_BirdFold wings = GZ_BirdFolds.Get(model.GetResourceName());
+		if (wings)
+			span = wings.m_fSpan * size;
+		foreach (int side, string arm : {"L_arm", "R_arm"})
+		{
+			string wrist = "L_wrist";
+			if (side == 1)
+				wrist = "R_wrist";
+			string tip = wrist + "_5a";
+			float chance = Math.RandomFloat01();
+			if (span < BIG_WING && chance < WHOLE_WING)
+			{
+				all.TearOff(model, arm, string.Empty, side, pos, ahead, way, size);
+				continue;
+			}
+			if (chance < 0.8)
+				all.TearOff(model, arm, wrist, side, pos, ahead, way, size);
+			if (span < BIG_WING || Math.RandomFloat01() < 0.3)
+			{
+				if (Math.RandomFloat01() < 0.7)
+					all.TearOff(model, wrist, string.Empty, side, pos, ahead, way, size);
+				continue;
+			}
+			if (Math.RandomFloat01() < 0.75)
+				all.TearOff(model, wrist, tip, side, pos, ahead, way, size);
+			if (Math.RandomFloat01() < 0.75)
+				all.TearOff(model, tip, string.Empty, side, pos, ahead, way, size);
+		}
+		if (Math.RandomFloat01() < 0.7)
+			all.TearOff(model, "Tail_1", string.Empty, 2, pos, ahead, way, size);
+		if (Math.RandomFloat01() < 0.88)
+			all.TearOff(model, "Head", string.Empty, 3, pos, ahead, way, size);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One piece of a bird: the flying model with all other bones shrunk to nothing
+	//! \param bone  with all that hangs on it
+	//! \param cut   up to this one, empty = to the end
+	//! \param kind  0 = left wing, 1 = right wing, 2 = tail, 3 = head
+	protected void TearOff(VObject model, string bone, string cut, int kind, vector pos, vector ahead, vector way, float size)
+	{
+		EntitySpawnParams params = new EntitySpawnParams();
+		params.TransformMode = ETransformMode.WORLD;
+		Math3D.MatrixIdentity4(params.Transform);
+		params.Transform[3] = pos;
+		IEntity piece = GetGame().SpawnEntity(GenericEntity, GetGame().GetWorld(), params);
+		if (!piece)
+			return;
+		piece.SetObject(model, "");
+		Animation anim = piece.GetAnimation();
+		int root = -1;
+		int part = -1;
+		if (anim)
+		{
+			root = anim.GetBoneIndex("Pelvis");
+			part = anim.GetBoneIndex(bone);
+		}
+		vector middle[4];
+		if (root == -1 || part == -1 || !anim.GetBoneMatrix(root, middle))
+		{
+			SCR_EntityHelper.DeleteEntityAndChildren(piece);
+			return;
+		}
+		ScaleBone(piece, anim, root, 0.001);
+		ScaleBone(piece, anim, part, 1000);
+		if (kind < 2)
+		{
+			// broken, no wing hangs like the other
+			string side = bone.Substring(0, 2);
+			foreach (string joint : {"elb", "wrist", "wrist_5a", "wrist_3a"})
+			{
+				int at = anim.GetBoneIndex(side + joint);
+				if (at == -1 || at == part)
+					continue;
+				vector bent[4];
+				Math3D.AnglesToMatrix(Vector(Math.RandomFloat(-26, 26), 0, Math.RandomFloat(-22, 22)), bent);
+				bent[3] = vector.Zero;
+				anim.SetBoneMatrix(piece, at, bent);
+			}
+		}
+		if (!cut.IsEmpty() && anim.GetBoneIndex(cut) != -1)
+			ScaleBone(piece, anim, anim.GetBoneIndex(cut), 0.001);
+
+		GZ_BirdBit bit = new GZ_BirdBit();
+		bit.m_Entity = piece;
+		bit.m_vPos = pos;
+		bit.m_vMiddle = middle[3];
+		bit.m_fSize = size;
+		bit.m_vAhead = ahead;
+		bit.m_vUp = vector.Up;
+		vector aside = vector.Up * ahead;
+		if (kind == 0)
+			bit.m_vVel = aside * Math.RandomFloat(-2.8, -1);
+		else if (kind == 1)
+			bit.m_vVel = aside * Math.RandomFloat(1, 2.8);
+		else if (kind == 2)
+			bit.m_vVel = ahead * -1.8;
+		else
+			bit.m_vVel = ahead * 1.8;
+		bit.m_vVel = bit.m_vVel + way * Math.RandomFloat(0.35, 0.75) + Vector(Math.RandomFloat(-1.3, 1.3), Math.RandomFloat(1, 3.4), Math.RandomFloat(-1.3, 1.3));
+		bit.m_fDrag = 2.4;
+		if (kind == 3)
+			bit.m_fDrag = 0.3;
+		else if (!cut.IsEmpty())
+			bit.m_fDrag = 1.2;		// the arm is the heavy part
+		bit.m_vAxis = Vector(Math.RandomFloat(-1, 1), Math.RandomFloat(-1, 1), Math.RandomFloat(-1, 1));
+		if (bit.m_vAxis.LengthSq() < 0.05)
+			bit.m_vAxis = "1 0 0";
+		bit.m_vAxis.Normalize();
+		bit.m_fSpin = Math.RandomFloat(6, 15) / Math.Max(Math.Sqrt(size), 0.7);
+		bit.m_fStain = Math.Clamp(0.22 * size, 0.08, 0.4);
+		if (m_aBits.Count() >= MAX_BITS)
+		{
+			if (m_aBits[0].m_Entity)
+				SCR_EntityHelper.DeleteEntityAndChildren(m_aBits[0].m_Entity);
+			m_aBits.RemoveOrdered(0);
+		}
+		m_aBits.Insert(bit);
+		PlaceBit(bit);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void ScaleBone(IEntity entity, Animation anim, int bone, float size)
+	{
+		vector mat[4];
+		Math3D.MatrixIdentity4(mat);
+		mat[0] = mat[0] * size;
+		mat[1] = mat[1] * size;
+		mat[2] = mat[2] * size;
+		anim.SetBoneMatrix(entity, bone, mat);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PlaceBit(GZ_BirdBit bit)
+	{
+		vector mat[4];
+		Math3D.DirectionAndUpMatrix(bit.m_vAhead, bit.m_vUp, mat);
+		mat[0] = mat[0] * bit.m_fSize;
+		mat[1] = mat[1] * bit.m_fSize;
+		mat[2] = mat[2] * bit.m_fSize;
+		mat[3] = bit.m_vPos - bit.m_vMiddle.Multiply3(mat);
+		bit.m_Entity.SetWorldTransform(mat);
+		bit.m_Entity.Update();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return false when it is taken away
+	protected bool MoveBit(GZ_BirdBit bit, float dt)
+	{
+		if (!bit.m_Entity)
+			return false;
+		bit.m_fAge += dt;
+		if (bit.m_fAge > BIT_TIME)
+		{
+			SCR_EntityHelper.DeleteEntityAndChildren(bit.m_Entity);
+			return false;
+		}
+		if (bit.m_bLies)
+			return true;
+
+		bit.m_vVel = bit.m_vVel * (1 - Math.Min(dt * bit.m_fDrag, 1)) - vector.Up * (9.81 * dt);
+		vector next = bit.m_vPos + bit.m_vVel * dt;
+		m_Trace.Exclude = bit.m_Entity;
+		m_Trace.Start = bit.m_vPos;
+		m_Trace.End = next - vector.Up * 0.02;
+		m_Trace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+		m_Trace.LayerMask = EPhysicsLayerDefs.Projectile;
+		m_Trace.TraceEnt = null;
+		float part = GetWorld().TraceMove(m_Trace, null);
+		float turn = bit.m_fSpin * dt * Math.RAD2DEG;
+		bit.m_vAhead = GZ_BirdPose.Spun(bit.m_vAhead, bit.m_vAxis, turn);
+		bit.m_vUp = GZ_BirdPose.Spun(bit.m_vUp, bit.m_vAxis, turn);
+		if (part < 1)
+		{
+			vector normal = m_Trace.TraceNorm;
+			next = vector.Lerp(m_Trace.Start, m_Trace.End, part) + normal * 0.012;
+			if (normal[1] < 0.5)
+			{
+				// slides down a wall
+				bit.m_vVel = normal * 0.5;
+			}
+			else
+			{
+				bit.m_bLies = true;
+				bit.m_fAge = 0;
+				if (vector.Dot(bit.m_vUp, normal) < 0)
+					bit.m_vUp = -normal;
+				else
+					bit.m_vUp = normal;
+				bit.m_vAhead = bit.m_vAhead - normal * vector.Dot(bit.m_vAhead, normal);
+				if (bit.m_vAhead.LengthSq() < 0.01)
+					bit.m_vAhead = Vector(normal[1], -normal[0], 0.1);
+				bit.m_vAhead.Normalize();
+				Drip(next + normal * 0.1, normal * -2, bit.m_fStain, false);
+			}
+		}
+		bit.m_vPos = next;
+		PlaceBit(bit);
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -656,6 +993,155 @@ class GZ_BirdHits : GenericEntity
 
 		float k = Math.Clamp(body / 0.2, 0.5, 3);
 		made.GetParticles().MultParam(-1, EmitterParam.SIZE, k);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Blood that flies off and stains what it hits: the game's own stains
+	//! \param way  where the thing that hit the bird was going
+	//! \param body  m, length of the bird
+	//! \param count  how many small stains, next to the big one behind it
+	//! \param force  m/s
+	static void Splatter(vector pos, vector way, float body, int count, float force)
+	{
+		if (System.IsConsoleApp())
+			return;
+		GZ_BirdHits all = Get();
+		if (!all || vector.DistanceSq(pos, all.m_vCamera) > STAIN_RANGE * STAIN_RANGE)
+			return;
+
+		if (!s_aLoaded)
+		{
+			s_aLoaded = {};
+			foreach (ResourceName splash : SPLASHES)
+			{
+				s_aLoaded.Insert(Resource.Load(splash));
+			}
+			s_aLoaded.Insert(Resource.Load(SPOT));
+			all.Prepare(pos);
+		}
+
+		if (way.LengthSq() > 0.01)
+			way.Normalize();
+		else
+			way = vector.Zero;
+		all.Drip(pos, way * (force * 2), Math.Clamp(body * 1.6, 0.2, 1.1), true);
+		for (int i = 0; i < count; i++)
+		{
+			vector apart = Vector(Math.RandomFloat(-1, 1), Math.RandomFloat(-0.8, 0.7), Math.RandomFloat(-1, 1));
+			all.Drip(pos, (way * 0.6 + apart) * (force * Math.RandomFloat(0.4, 1)), Math.Clamp(body * Math.RandomFloat(0.3, 0.9), 0.07, 0.5), false);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Drip(vector pos, vector vel, float size, bool splash)
+	{
+		if (m_aBlood.Count() >= MAX_BLOOD || System.IsConsoleApp())
+			return;
+		GZ_BirdBlood blood = new GZ_BirdBlood();
+		blood.m_vPos = pos;
+		blood.m_vVel = vel;
+		blood.m_fSize = size;
+		blood.m_bSplash = splash;
+		m_aBlood.Insert(blood);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! People do not stop it: stains on them would not go along with their limbs
+	protected bool TakesBlood(IEntity e, vector start = "0 0 0", vector dir = "0 0 0")
+	{
+		return e && !ChimeraCharacter.Cast(e.GetRootParent());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A stain is a dark square until its picture has been loaded. Invisible ones of full size fetch it, the first real stains wait for that long
+	protected void Prepare(vector pos)
+	{
+		World world = GetWorld();
+		m_fStainsFrom = world.GetWorldTime() + 200;
+		m_Trace.Exclude = null;
+		m_Trace.Start = pos;
+		m_Trace.End = pos - vector.Up * 100;
+		m_Trace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+		m_Trace.LayerMask = EPhysicsLayerDefs.Projectile;
+		m_Trace.TraceEnt = null;
+		float part = world.TraceMove(m_Trace, TakesBlood);
+		if (part >= 1 || !m_Trace.TraceEnt)
+			return;
+
+		vector at = vector.Lerp(m_Trace.Start, m_Trace.End, part);
+		vector normal = m_Trace.TraceNorm;
+		array<ResourceName> all = {SPOT};
+		all.InsertAll(SPLASHES);
+		foreach (ResourceName material : all)
+			world.CreateDecal(m_Trace.TraceEnt, at + normal * 0.05, -normal, 0, 0.4, 0, 1.2, 1, material, 3, 0x00FFFFFF);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return false when it has come down
+	protected bool MoveBlood(GZ_BirdBlood blood, float dt)
+	{
+		blood.m_fAge += dt;
+		if (blood.m_fAge > 5)
+			return false;
+
+		blood.m_vVel = blood.m_vVel * (1 - Math.Min(dt * 0.5, 1)) - vector.Up * (9.81 * dt);
+		vector next = blood.m_vPos + blood.m_vVel * dt;
+		m_Trace.Exclude = null;
+		m_Trace.Start = blood.m_vPos;
+		m_Trace.End = next;
+		m_Trace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+		m_Trace.LayerMask = EPhysicsLayerDefs.Projectile;
+		m_Trace.TraceEnt = null;
+		float part = GetWorld().TraceMove(m_Trace, TakesBlood);
+		if (part >= 1)
+		{
+			blood.m_vPos = next;
+			return true;
+		}
+
+		World world = GetWorld();
+		if (world.GetWorldTime() < m_fStainsFrom)
+		{
+			blood.m_vVel = vector.Up * -0.5;
+			return true;
+		}
+		vector at = vector.Lerp(blood.m_vPos, next, part);
+		if (!m_Trace.TraceEnt || !world || ChimeraWorldUtils.TryGetWaterSurfaceSimple(world, at))
+			return false;
+		if (m_aStains.Count() >= MAX_STAINS)
+		{
+			if (m_aStains[0])
+				world.RemoveDecal(m_aStains[0]);
+			m_aStains.RemoveOrdered(0);
+			m_aStainAges.RemoveOrdered(0);
+		}
+		ResourceName material = SPOT;
+		if (blood.m_bSplash)
+			material = SPLASHES.GetRandomElement();
+		vector normal = m_Trace.TraceNorm;
+		Decal stain = world.CreateDecal(m_Trace.TraceEnt, at + normal * 0.05, -normal, 0, 0.1 + blood.m_fSize * 0.3, Math.RandomFloat(0, Math.PI2), blood.m_fSize, 1, material, STAIN_TIME, -1);
+		if (stain)
+		{
+			m_aStains.Insert(stain);
+			m_aStainAges.Insert(0);
+		}
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Whether one more torn bird gets its cloud of feathers. In a crowd nobody misses it, blood and torn off pieces are there anyway
+	static bool HasFeathers()
+	{
+		GZ_BirdHits all = Get();
+		if (!all)
+			return true;
+		float now = all.GetWorld().GetWorldTime();
+		while (!all.m_aBursts.IsEmpty() && now - all.m_aBursts[0] > BURST_TIME)
+			all.m_aBursts.RemoveOrdered(0);
+		if (all.m_aBursts.Count() >= MAX_BURSTS)
+			return false;
+		all.m_aBursts.Insert(now);
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -677,6 +1163,9 @@ class GZ_BirdHits : GenericEntity
 		Math3D.DirectionAndUpMatrix(side * up, up, params.Transform);
 		params.Transform[3] = pos;
 		ParticleEffectEntity made = ParticleEffectEntity.SpawnParticleEffect(effect, params);
+		// lies around for up to 45 s, and every trace near it would test it
+		if (made)
+			made.ClearFlags(EntityFlags.TRACEABLE, true);
 
 		// FollowParent of the engine shows nothing here (tried 2026-12-29), so it is moved by hand
 		GZ_BirdHits all = Get();
@@ -685,29 +1174,6 @@ class GZ_BirdHits : GenericEntity
 		all.m_aTrails.Insert(made);
 		all.m_aTrailBirds.Insert(follow);
 		return made;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! This player has hit something: the server passes it on
-	//! \param home  place of the flock
-	//! \param hit  GZ_EBirdHit, or -1 for an explosion at place
-	static void Tell(vector place, vector home, int hit, float radius)
-	{
-		SCR_PlayerController me = SCR_PlayerController.Cast(GetGame().GetPlayerController());
-		if (me)
-			me.GZ_TellBirdHit(place, home, hit, radius);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Somebody else has hit something
-	static void Hear(vector place, vector home, int hit, float radius)
-	{
-		if (System.IsConsoleApp())
-			return;
-		if (hit < 0)
-			GZ_BirdFlock.TestBlast(place, Math.Clamp(radius, 0, 25));
-		else
-			GZ_BirdFlock.HearHit(place, home, hit);
 	}
 }
 
@@ -719,71 +1185,5 @@ modded class Vehicle
 	{
 		if (GZ_BirdHits.s_aVehicles && GZ_BirdPlay.In(this))
 			GZ_BirdHits.s_aVehicles.Insert(this);
-	}
-}
-
-//! Birds hit by a player, from his machine to the server and from there to all the others near it
-modded class SCR_PlayerController
-{
-	protected static const float GZ_BIRD_NEWS = 700;	// m, players further away see nothing of it
-	protected static const int GZ_BIRD_MOST = 20;		// per second and player, more is not passed on
-	protected int m_iGZ_BirdSecond;
-	protected int m_iGZ_BirdHits;
-
-	//------------------------------------------------------------------------------------------------
-	void GZ_TellBirdHit(vector place, vector home, int hit, float radius)
-	{
-		if (!Replication.IsRunning())
-			return;
-		if (Replication.IsServer())
-			GZ_RpcAskBirdHit(place, home, hit, radius);
-		else
-			Rpc(GZ_RpcAskBirdHit, place, home, hit, radius);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void GZ_RpcAskBirdHit(vector place, vector home, int hit, float radius)
-	{
-		int second = System.GetTickCount() / 1000;
-		if (second != m_iGZ_BirdSecond)
-		{
-			m_iGZ_BirdSecond = second;
-			m_iGZ_BirdHits = 0;
-		}
-		m_iGZ_BirdHits++;
-		if (m_iGZ_BirdHits > GZ_BIRD_MOST)
-			return;
-
-		array<int> players = {};
-		GetGame().GetPlayerManager().GetPlayers(players);
-		foreach (int player : players)
-		{
-			SCR_PlayerController other = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(player));
-			if (!other || other == this)
-				continue;
-
-			IEntity body = other.GetControlledEntity();
-			if (body && vector.DistanceSqXZ(body.GetOrigin(), place) > GZ_BIRD_NEWS * GZ_BIRD_NEWS)
-				continue;
-
-			if (other == GetGame().GetPlayerController())
-				GZ_BirdHits.Hear(place, home, hit, radius);
-			else
-				other.GZ_SendBirdHit(place, home, hit, radius);
-		}
-	}
-
-	//------------------------------------------------------------------------------------------------
-	void GZ_SendBirdHit(vector place, vector home, int hit, float radius)
-	{
-		Rpc(GZ_RpcDoBirdHit, place, home, hit, radius);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	protected void GZ_RpcDoBirdHit(vector place, vector home, int hit, float radius)
-	{
-		GZ_BirdHits.Hear(place, home, hit, radius);
 	}
 }

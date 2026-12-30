@@ -23,7 +23,7 @@ GZ_BirdFlock : "{6AE686ABE45E8077}Prefabs/Animals/Birds/GZ_BirdFlock_Sparrow.et"
    m_bStatic 0
    m_Flags 65
   }
-  RplComponent "{6B3028C3557848BF}" {
+  RplComponent "{6B3343E06F24480E}" {
   }
   Hierarchy "{6B30A0B3A30B62AF}" {
   }

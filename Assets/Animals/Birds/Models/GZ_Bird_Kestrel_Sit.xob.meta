@@ -4,9 +4,13 @@ MetaFileClass {
   FBXResourceClass PC {
    ExportSkinning 1
    MaterialAssigns {
-    MaterialAssignClass "{6B3810159748FAA5}" {
+    MaterialAssignClass "{6B35AC3554F1A99F}" {
      SourceMaterial "GZ_Bird_Kestrel_Sit"
      AssignedMaterial "{6B79AF91657D8E52}Assets/Animals/Birds/Data/GZ_Bird_Kestrel_Sit_Body.emat"
+    }
+    MaterialAssignClass "{6B19708EA0248A7A}" {
+     SourceMaterial "GZ_Bird_Kestrel"
+     AssignedMaterial "{6BBE7D9E6FEE1EB7}Assets/Animals/Birds/Data/GZ_Bird_Kestrel_Body.emat"
     }
    }
    MeshParams {

@@ -195,6 +195,25 @@ class GZ_BirdLegs
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The landing is over: what Reach did with the bones is taken back, from here on the bird walks on them
+	void Free(IEntity entity)
+	{
+		Animation anim = entity.GetAnimation();
+		if (!anim)
+			return;
+
+		vector none[4];
+		Math3D.MatrixIdentity4(none);
+		foreach (GZ_BirdFoot leg : m_aAir)
+		{
+			anim.SetBoneMatrix(entity, leg.m_iShin, none);
+			anim.SetBoneMatrix(entity, leg.m_iShaft, none);
+			anim.SetBoneMatrix(entity, leg.m_iFoot, none);
+		}
+		Forget();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! How far the body goes down with the knees bent by this share, at scale 1
 	float GetDrop(float sink)
 	{

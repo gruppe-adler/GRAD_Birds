@@ -45,6 +45,8 @@ GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" 
  m_fReach 0.3
  m_fPerchGap 0.8
  m_fRunRadius 35
+ m_fCalmRadius 10
+ m_bShy 1
  m_fShotRadius 200
  m_fVehicleRadius 60
  m_fDroppingTime 8

@@ -23,7 +23,7 @@ GZ_BirdFlock : "{6A0A269EFA570194}Prefabs/Animals/Birds/GZ_BirdFlock_Dove.et" {
    m_bStatic 0
    m_Flags 65
   }
-  RplComponent "{6B3026E31132EEFA}" {
+  RplComponent "{6B3343E06F24480E}" {
   }
   Hierarchy "{6B30C20CE5D24398}" {
   }

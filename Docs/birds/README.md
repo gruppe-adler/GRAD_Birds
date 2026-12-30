@@ -29,7 +29,7 @@ camera beside the line; Y closes and opens it.
 
 To disable the game's built-in flocks on a terrain, set `MaxActiveAnimals 0` on the `AIBirdManagerComponent` of `SCR_AIWorld`.
 
-Birds exist only on each player's machine and only near the camera. Measured on the real map (diagnostic build, 2026-12-28): about
+Bird models exist only on each player's machine and only near the camera; the server decides what the birds do (see Multiplayer below). Measured on the real map (diagnostic build, 2026-12-28): about
 200 birds in reach in a village cost 2.4 to 3.4 ms per frame, 40 in the mountains 0.7 ms. `GZ_BirdFlock.IsDue` sets how often a bird
 is moved: in every frame only when it is close and in view, 4 to 8 times a second behind the camera. Without it the villages cost 8 to 10 ms.
 People come from one list (`GZ_BirdPeople`); no flock searches the world for them.
@@ -56,6 +56,9 @@ People come from one list (`GZ_BirdPeople`); no flock searches the world for the
 **Dead people.** `GZ_BirdCarrion.c` remembers where players and AI die. Kinds with a `Carrion Radius` find a body under the open sky,
 circle over it and land one after the other. The kind with the higher `Carrion Rank` eats, the others wait at a distance. The first
 come after `Carrion Delay`: magpie and crow within a minute, vultures after one, eagle and bearded vulture after two to four.
+Nobody stands inside another bird: a place at the body is taken only if the whole length of the bird fits beside those already there, of all flocks (`HasRoom`),
+and on the way there it stops before it pushes into one (`PushesInto`). Who finds no place waits in a ring around the body. The one that pushes another aside
+raises its wings and gapes (`m_fThreat`).
 
 **On wires, poles and the ground** birds turn and tilt their heads in jerks, look up and down and comb their feathers. The voice of a flock
 comes mostly from a sitting bird, which raises its head and sings; on a wire another one often answers. `Call Pause` sets how often.
@@ -155,11 +158,21 @@ glide to their new place in about 0.3 s (`m_vSwapHead`, `KeepHead`, `BillTurn`, 
 take-off its tilt goes over from the bones to the whole bird in the same frame. `Neck In` draws in the neck of kinds with a short one (partridge), which the
 take-off animation would pull long.
 
+**Wings of a standing bird.** The `_Sit` models have both: the closed wings as plates of their own (bones `LPlate` to `RPlateB`), and the wings of the flying model
+on the bones of the arm, folded away behind them. When a bird opens its wings the plates shrink and the real wings come out (`GZ_BirdPose.m_fSpread`, `m_fStroke`,
+`m_fTwist`, `m_fBent`). `Flap()` does two things: it holds the wings out for one or two seconds, or it beats them three to seven times, `Beats()`. A bird that stands has no
+wind from the front, so the wings do not beat straight up and down as in flight: they go down and to the front, and come back up with the leading edge raised and
+the hands bent, as pigeons and magpies do at the take-off. `m_aAxis` in `GZ_BirdFolds.c` is the tilted axis of that beat. It happens on the ground, on wires, poles and roofs,
+often after preening and bathing (`ChooseFlap`), and only where there is room for the wings (`HasWingRoom`).
+
+The turns that lay the arm of the game's clip into the closed wing and open it again are in `GZ_BirdFolds.c`, written by `generator/fold/lift.py`, `openw.py` and
+`table2.py` (`run2.py` runs the Blender part, `beat.py` draws the beat for a look). **Run them after every new sitting model.** The pigeon of the game has one model for everything and gets a row of its own.
+
 **Preening.** `Preen()`: the bill goes to one place, strokes and nibbles there, moves on, and at the end the bird shakes itself (`ROUSE`).
 
 **At a body** `Tear()` lowers the head until the tip of the bill is on the surface. A bird that finds no way through waits some seconds and looks on.
 
-**Dust bath.** The body lies low, wings scoop dust over the back (`BATHE_ARM`, `BATHE_ARM_BEAT`), `GZ_BirdDust.ptc` is the dust.
+**Dust bath.** The body lies low, the open wings scoop dust over the back (`BATHE_ARM`, `BATHE_ARM_BEAT`), `GZ_BirdDust.ptc` is the dust. The others join in one after the other (`Join`, 0.7 to 7 s later, once they have finished what they do): all in the same moment looks like clockwork.
 
 ## Bills
 
@@ -235,8 +248,9 @@ game folds long tails in the middle, first down, then up by 43 degrees: `GetTail
 **Three models per bird.** One model cannot have both good spread wings and good folded ones, so every kind that lands has a
 second model, `GZ_Bird_<kind>_Sit`, with folded wings on the same bones. The third, `GZ_Bird_<kind>_Land` (`Land Model` of the flock), is the bird that
 stands with open wings: body, head and legs of the sitting one, wings and tail of the flying one. It is shown in the second half of the landing
-(`STAND_BODY`), at the take-off (`FLY_BODY`) and for dust baths, so body and legs are the same from the touchdown to the walk. Its flanks, which the
-closed wings hide on the sitting bird, are painted from the pictures `refs/<bird>stand_open.png`. Built by `raptors/land.py` (mesh), `stand_land.py`,
+(`STAND_BODY`) and at the take-off (`FLY_BODY`), so body and legs are the same from the touchdown to the walk. Its flanks, which the
+closed wings hide on the sitting bird, are painted from the pictures `refs/<bird>stand_open.png`. The sitting model wears the plumage of the flank under its
+closed wings as well (`bare()` in `raptors/land.py`); before, a second, painted wing came to light when it opened them. Built by `raptors/land.py` (mesh), `stand_land.py`,
 `wingless.py`, `land_tex.py` (skin) and `install_land.py`; run `fold/solve.py` and `table.py` after it, because the closing of the wings is solved on this model.
 The flying skins no longer have the feet that were painted on the belly in the source pictures (`nofeet.py`): the birds have real legs there. The flock's `Sit Model` names it. The script changes the
 model on the ground, when the hand is less than 8.5 cm from the body and the feathers are closed, and back at the moment of the take-off
@@ -284,7 +298,7 @@ downloaded models as `free/<name>/mesh.npz` with their textures (`gdump.py`), an
 
 | What | Result |
 |---|---|
-| Bullet of 10 kJ or more (12.7 mm and up), anywhere | torn up: only feathers |
+| Bullet of 10 kJ or more (12.7 mm and up), anywhere | torn up |
 | Bullet through the body with more energy than the bird stands (`m_fBurstEnergy`, 0 = from its size: about 4.8 kJ for a crow, 0.5 kJ for a sparrow) | torn up |
 | Weaker bullet through the body | falls dead, stays at least 4 minutes |
 | Any other bullet through wing or tail | flees in panic for 5 s and leaves a trail of feathers |
@@ -294,7 +308,26 @@ downloaded models as `free/<name>/mesh.npz` with their textures (`gdump.py`), an
 
 All flocks within 30 m take fright at a hit, within 60 m at an explosion. Lost birds come back after `m_fReturnTime` (10 minutes), but only while the camera is more than 150 m from the home of the flock.
 
-The birds have no bodies in the physics and exist on each machine alone. Each machine compares the paths of projectiles (from `SCR_MuzzleEffectComponent.OnFired` and thrown grenades) and vehicles with its own birds. For the shots of a player his own machine decides; it tells the others through the server, and there the bird of the same flock that is nearest is hit. Mines and placed charges are not covered: they do not come from a muzzle.
+The birds have no bodies in the physics, so the paths of projectiles (from `SCR_MuzzleEffectComponent.OnFired` and thrown grenades) and vehicles are compared with the birds. For the bullets of a player their own machine decides, because they aim at the birds they see; it tells the server, and the server tells everybody else. Vehicles, explosions and the shots of AI are decided by the server. Mines and placed charges are not covered: they do not come from a muzzle.
+
+### What frightens birds
+
+All of this is decided by the server. `R` is `m_fRunRadius`, `V` is `m_fVehicleRadius`, `C` is `m_fCalmRadius` (2 m).
+
+| Threat | Birds on the ground | Birds on wires, poles, roofs (more than 2 m above it) |
+|---|---|---|
+| Person standing or crawling | within `C` / 2 | stay |
+| Person walking, up to 2 m/s | within `C` | stay |
+| Person from 2 to 5 m/s | from `C` up to `R` | from 0 up to `R` |
+| Vehicle from 1 to 14 m/s | from 6 m up to `V` | stay below 30 km/h, then 0.16 to 0.4 `V` (reached at about 80 km/h) |
+| Helicopter with running engine | 1.5 `V` | 1.5 `V` |
+| Shot, explosion, hit | as before, everywhere | the same |
+
+For runners and vehicles the height above them counts only 40 %. Golden eagle, bearded vulture, griffon vulture and kestrel have `m_bShy`: high up they flee just like on the ground, and their `C` is 6 to 13 m. Birds at a carcass leave from at least 0.35 `R`. A flock in the air that was frightened gets a new waypoint away from the danger. A flock ignores the same fright for half a second, but only if every bird it reaches has just been frightened: one dove scared by a walker does not hide the shot that follows from the others (`GZ_FlockBird.m_fFright`).
+
+### Multiplayer
+
+`GZ_BirdFlock` has an `RplComponent`; the machine that owns it, the server, is the master of the flock. Waypoints are replicated properties, everything a bird begins is an RPC of the flock (`RpcDo_*`). Clients run the same steering for their own copies, so a sitting bird is at exactly the same place for everybody and a flying one near it. Players who join get the state of all birds from `RplSave`/`RplLoad`. News from players (hits, explosions, own shots, far cameras) goes through `SCR_PlayerController` in `GZ_BirdNet.c`, which limits number and distance. A flock without an `RplComponent` is simulated by each machine alone.
 
 Feathers: three small curved models per kind (`Assets/Animals/Birds/Feathers`), thrown by particle effects in `Particles/Animals/Feathers`, plus flakes of down. They tumble, come down and stay for 25 to 55 s. Remake: `feathers/tex.py`, `mesh.py`, then `install.py tex`, `mat`, `fbx`, `fx`. The pictures (`src/feather_<kind>.jpg`) show three feathers on magenta. Thin parts let the magenta through; `tex.py` takes it out with the blue-to-green ratio of the clean feather (table `BG`), and the fluff at the foot counts as nearly grey.
 
@@ -304,9 +337,16 @@ Learned on the way:
 - A feather lands flat only if it starts flat (`RandomAngle 0`, `RandomRotationSpace 0`) and spins about the vertical axis (`RotMultiplier_3D "4 200 4"`). `RotationSpeedMast` going to 0 ends the spin. The small feathers tumble freely, otherwise the burst is hardly seen from the side.
 - Feathers of true length look too big beside the bird: the effects use 55 to 85 % of it.
 - Flesh and blood are part of the burst effects: three small models (`GZ_Flesh_A` chunk, `_B` strip, `_C` with a bone splinter) with the raw meat texture of the game, and three blood emitters with the blood materials of the game. How much there is follows the weight of the bird (`MASS` in `install.py`).
+- **Torn up** means feathers, flesh, blood, and parts of the bird itself: `Tear()` shows the bird's own model with all bones but one part shrunk (head, tail, pieces of the wings) and throws it. Whole wings
+  look like a toy taken apart, so wings come in pieces: large birds (half span from `BIG_WING`, 0.55 m) always lose them in two or three pieces (arm, hand, tip), small ones in two, only 15 % (`WHOLE_WING`) in one. Any piece can be missing. At most `MAX_BITS` lie around.
+- Stains on the ground are decals with materials of our own (`GZ_Blood_Stain*.emat`): the picture of the game's blood, but dark red and matt. The game's material is wet and nearly without roughness; from a low angle
+  it mirrored the sky and looked blue. They need their texture loaded, otherwise the first one shows as a dark square: `Prepare()` puts invisible ones down first. Made by `generator/feathers/gore.py`, with the amounts of blood and flesh.
 - A bird shot dead in one piece gets `GZ_Blood_Hit.ptc`; the script scales it to the length of the bird. A bump leaves no blood.
 - `TagentialRestitution 0` and `Friction 1` keep the pieces where they land; with 0.3 and 0.9 they rolled down every slope.
 - `FollowParent` of `ParticleEffectEntity` showed nothing, so the script moves the effect with the bird.
+- **Never use `ExcludeArray` on a `TraceParam` that is used again.** The engine keeps every filled list it was ever given: 500 traces took 74 ms at first and 2674 ms after 19 rounds, on the same spot. `Exclude` for one entity, an empty list
+  or a new `TraceParam` stay at 4 ms. The torn off parts did this at first, and the game went from 60 to 4 pictures per second for as long as they flew.
+- An effect that lies around costs every trace near it a little, besides its own particles. So only `MAX_BURSTS` birds within three seconds get a cloud of feathers; blood and pieces are there for all of them. `Feathers()` also takes the flag `TRACEABLE` from the effect.
 - A bullet launched by script (`ProjectileMoveComponent.Launch` with an ammo prefab) crashes the game when it strikes something, with or without these scripts. Test with a soldier who fires his weapon.
 
 ## Remaking textures and prefabs

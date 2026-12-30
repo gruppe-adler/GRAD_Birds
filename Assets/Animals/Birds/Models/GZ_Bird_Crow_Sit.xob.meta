@@ -4,9 +4,13 @@ MetaFileClass {
   FBXResourceClass PC {
    ExportSkinning 1
    MaterialAssigns {
-    MaterialAssignClass "{6B497F6140F1AC44}" {
+    MaterialAssignClass "{6B7B5B710A43A672}" {
      SourceMaterial "GZ_Bird_Crow_Sit"
      AssignedMaterial "{6BE8D4F3B562D3B3}Assets/Animals/Birds/Data/GZ_Bird_Crow_Sit_Body.emat"
+    }
+    MaterialAssignClass "{6BCDA0413A2D0FA6}" {
+     SourceMaterial "GZ_Bird_Crow"
+     AssignedMaterial "{6BB0F4E432E0E1E9}Assets/Animals/Birds/Data/GZ_Bird_Crow_Body.emat"
     }
    }
    MeshParams {

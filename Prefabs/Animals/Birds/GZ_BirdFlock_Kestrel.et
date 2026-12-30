@@ -40,6 +40,8 @@ GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" 
  m_vTailShape 1 1 1
  m_fBeatPace 1.2
  m_fRunRadius 20
+ m_fCalmRadius 6
+ m_bShy 1
  m_fShowDistance 500
  m_fCallPause 50
  m_eHabits 8

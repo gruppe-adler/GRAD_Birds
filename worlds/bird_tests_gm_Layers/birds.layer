@@ -1,0 +1,4 @@
+GZ_BirdFlock BirdFlock_Test : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ coords 1764.711 57.51 2361.172
+ m_bLog 1
+}

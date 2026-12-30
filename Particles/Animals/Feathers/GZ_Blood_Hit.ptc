@@ -14,29 +14,29 @@ EffectDef {
    LifetimeByAnim 0
    RandomFrame 1
    Color {
-    0 0.062 0.005 0.004 1 0.035 0.003 0.003
+    0 0.17 0.005 0.004 1 0.12 0.004 0.003
    }
-   EmittingTime 0.02
+   EmittingTime 0.1
    Repeat 0
-   ConeAngle 360 0 90
-   MaxNum 3
-   BirthRate 400
-   Material "{6B2D897C94427523}Particles/_Materials/Fluid/Blood_splatter_02.emat"
-   SizeMultiplier 0.22
-   SizeRND 0.16
+   ConeAngle 360 0 360
+   MaxNum 4
+   BirthRate 50000
+   Material "{6B2FEE07164A676D}Particles/Animals/Feathers/GZ_Blood_Mist.emat"
+   SizeMultiplier 0.24
+   SizeRND 0.2
    FlipU Random
-   Velocity 0.6400000000000001
-   VelocityRND 1.2800000000000002
-   AirResistance 3
+   Velocity 0.16
+   VelocityRND 1.36
+   AirResistance 5
    WindInfluence 0.4
    GravityMultiply 0.35
-   Lifetime 0.28
-   LifetimeRND 0.25
+   Lifetime 0.4
+   LifetimeRND 0.35
    Alpha {
-    0 0.9 0.4 0.6 1 0
+    0 1 1 1
    }
    Size {
-    0 0.3 0.35 0.85 1 1.2
+    0 0.35 0.3 1 0.6 0.9 1 0
    }
   }
   EmitterDef blood_streaks {
@@ -52,28 +52,28 @@ EffectDef {
    LifetimeByAnim 0
    RandomFrame 1
    Color {
-    0 0.062 0.005 0.004 1 0.035 0.003 0.003
+    0 0.16 0.005 0.004 1 0.1 0.003 0.003
    }
-   EmittingTime 0.02
+   EmittingTime 0.1
    Repeat 0
-   ConeAngle 360 0 100
+   ConeAngle 360 0 360
    MaxNum 4
-   BirthRate 400
-   Material "{5A939336004F3C25}Particles/_Materials/Fluid/Water_Base_Splash_Blood_01.emat"
-   SizeMultiplier 0.16
-   SizeRND 0.16
+   BirthRate 50000
+   Material "{6B2FA6034961FB28}Particles/Animals/Feathers/GZ_Blood_Streak.emat"
+   SizeMultiplier 0.09
+   SizeRND 0.12
    VelAngle 1
-   Velocity 1.4400000000000002
-   VelocityRND 2.4000000000000004
+   Velocity 0.48
+   VelocityRND 1.6
    AirResistance 1
    GravityMultiply 0.8
-   Lifetime 0.22
-   LifetimeRND 0.25
+   Lifetime 0.35
+   LifetimeRND 0.3
    Alpha {
-    0 0.9 0.6 0.7 1 0
+    0 1 1 1
    }
    Size {
-    0 0.15 0.5 0.8 1 1.1
+    0 0.2 0.35 0.9 0.65 0.8 1 0
    }
   }
   EmitterDef blood_drops {
@@ -89,19 +89,19 @@ EffectDef {
    LifetimeByAnim 0
    RandomFrame 1
    Color {
-    0 0.25 0.02 0.016 1 0.2 0.015 0.012
+    0 0.3 0.01 0.008 1 0.24 0.008 0.007
    }
-   EmittingTime 0.02
+   EmittingTime 0.1
    Repeat 0
-   ConeAngle 360 0 110
+   ConeAngle 360 0 360
    MaxNum 16
-   BirthRate 1500
+   BirthRate 50000
    Material "{0583F3B3DD46E8FD}Particles/_Materials/Fluid/Blood_Red_Stones.emat"
-   SizeMultiplier 0.005
-   SizeRND 0.009
+   SizeMultiplier 0.007
+   SizeRND 0.013
    ScaleX 0.6
-   Velocity 1.2800000000000002
-   VelocityRND 3.2
+   Velocity 1.28
+   VelocityRND 3.52
    AirResistance 0.3
    GravityMultiply 1
    EnableCollisions 1
@@ -109,7 +109,7 @@ EffectDef {
    Lifetime 1.6
    LifetimeRND 0.8
    Alpha {
-    0 1 0.9 1 1 0
+    0 1 1 1
    }
    Size {
     0 1 1 0.8

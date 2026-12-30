@@ -4,9 +4,13 @@ MetaFileClass {
   FBXResourceClass PC {
    ExportSkinning 1
    MaterialAssigns {
-    MaterialAssignClass "{6BC518B17AFBE066}" {
+    MaterialAssignClass "{6BA297BC66C44042}" {
      SourceMaterial "GZ_Bird_BeardedVulture_Sit"
      AssignedMaterial "{6BE47BFACEA44E74}Assets/Animals/Birds/Data/GZ_Bird_BeardedVulture_Sit_Body.emat"
+    }
+    MaterialAssignClass "{6BA66829EF01AE28}" {
+     SourceMaterial "GZ_Bird_BeardedVulture"
+     AssignedMaterial "{6B590C8931588E34}Assets/Animals/Birds/Data/GZ_Bird_BeardedVulture_Body.emat"
     }
    }
    MeshParams {

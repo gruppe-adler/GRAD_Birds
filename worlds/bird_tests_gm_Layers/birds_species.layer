@@ -1,0 +1,166 @@
+PolylineShapeEntity {
+ coords 1806 61.047 2361
+ Points {
+  ShapePoint "{6AB14A454E1A68A6}" {
+   Position -78.996 -15.694 48.802
+  }
+  ShapePoint "{6AB14A455999A46B}" {
+   Position -112.611 -13.005 -22.086
+  }
+  ShapePoint "{6AB14A4523333180}" {
+   Position -75.383 -7.747 -8.028
+  }
+  ShapePoint "{6A94C901648F095D}" {
+   Position -38.847 -4.247 7.546
+  }
+  ShapePoint "{6A94C901FD0BEF8B}" {
+   Position 4.179 0.468 -3.933
+  }
+  ShapePoint "{6A94C901648F2449}" {
+   Position -5.953 -0.355 -34.446
+  }
+ }
+ LineColor 0 0.498 0.8314 0
+ {
+  SCR_PowerlineGeneratorEntity : "{15D9F0EBA2E2DDFF}PrefabLibrary/DefaultLibrary/Generators/Powerlines/PG_PowerLine_01_WoodenSmall.et" {
+   Flags 0x100003 0
+   m_iSeed 30408
+   m_fDistance 38.8
+   {
+    $grp SCR_PowerPole : "{17F4D13D8E2E43C1}PrefabLibrary/DefaultLibrary/Infrastructure/Powerline/PowerLine_01_pole_small_hook_end.et" {
+     {
+      coords -78.996 -15.697 48.802
+      angles -3.748 205.37 0.206
+     }
+     {
+      coords -5.953 -0.352 -34.446
+      angles -0.513 186.364 1.15
+     }
+    }
+    $grp PowerlineEntity : "{613763D114E7CD1C}Prefabs/WEGenerators/Powerline/Powerline.et" {
+     {
+      coords -78.996 -15.697 48.802
+      Material "{DEA1487EB64DB0C9}Assets/Structures/Infrastructure/Power/Powerlines/data/WoodenSmall_01_powerline.emat"
+      Cables {
+       Cable "{6B38A6723AF7EC7B}" {
+        StartPoint -0.242 7.733 -0.446
+        EndPoint -16.798 10.664 -35.323
+       }
+      }
+     }
+     {
+      coords -95.62 -12.93 13.744
+      Material "{DEA1487EB64DB0C9}Assets/Structures/Infrastructure/Power/Powerlines/data/WoodenSmall_01_powerline.emat"
+      Cables {
+       Cable "{6B38A6723AF7D872}" {
+        StartPoint -0.173 7.898 -0.265
+        EndPoint -16.983 7.839 -34.678
+       }
+      }
+     }
+     {
+      coords -112.245 -12.978 -21.314
+      Material "{DEA1487EB64DB0C9}Assets/Structures/Infrastructure/Power/Powerlines/data/WoodenSmall_01_powerline.emat"
+      Cables {
+       Cable "{6B38A6723AF7D45B}" {
+        StartPoint -0.359 7.887 0.38
+        EndPoint 36.566 13.072 12.863
+       }
+      }
+     }
+     {
+      coords -75.741 -7.804 -8.163
+      Material "{DEA1487EB64DB0C9}Assets/Structures/Infrastructure/Power/Powerlines/data/WoodenSmall_01_powerline.emat"
+      Cables {
+       Cable "{6B38A6723AF7D054}" {
+        StartPoint 0.062 7.898 -0.288
+        EndPoint 35.492 11.383 14.755
+       }
+      }
+     }
+     {
+      coords -40.042 -4.31 7.036
+      Material "{DEA1487EB64DB0C9}Assets/Structures/Infrastructure/Power/Powerlines/data/WoodenSmall_01_powerline.emat"
+      Cables {
+       Cable "{6B38A6723AF7CC68}" {
+        StartPoint -0.207 7.889 -0.444
+        EndPoint 37.004 12.297 -9.139
+       }
+      }
+     }
+     {
+      coords -2.355 0.113 -2.19
+      Material "{DEA1487EB64DB0C9}Assets/Structures/Infrastructure/Power/Powerlines/data/WoodenSmall_01_powerline.emat"
+      Cables {
+       Cable "{6B38A6723AF7C849}" {
+        StartPoint -0.683 7.874 0.087
+        EndPoint -3.76 7.284 -32.308
+       }
+      }
+     }
+    }
+    $grp SCR_PowerPole : "{62DECEC65C1043AB}PrefabLibrary/DefaultLibrary/Infrastructure/Powerline/PowerLine_02_pole_small_hook.et" {
+     {
+      coords -95.62 -12.93 13.744
+      angles -2.276 205.37 -1.5
+     }
+     {
+      coords -112.245 -12.978 -21.314
+      angles 3.79 137.588 -1.752
+     }
+     {
+      coords -75.741 -7.804 -8.163
+      angles 0.344 68.562 0.297
+     }
+     {
+      coords -40.042 -4.31 7.036
+      angles 1.76 85.4 1.276
+     }
+     {
+      coords -2.355 0.113 -2.19
+      angles 3.399 144.501 1.855
+     }
+    }
+   }
+  }
+ }
+}
+GZ_BirdFlock BirdFlock_Roller : "{6A0989AD8F81A693}Prefabs/Animals/Birds/GZ_BirdFlock_Roller.et" {
+ coords 1741 55.375 2349
+}
+GZ_BirdFlock BirdFlock_Dove : "{6A0A269EFA570194}Prefabs/Animals/Birds/GZ_BirdFlock_Dove.et" {
+ coords 1730 52.938 2356
+}
+GZ_BirdFlock BirdFlock_Chukar : "{6A25EE7ECF95166C}Prefabs/Animals/Birds/GZ_BirdFlock_Chukar.et" {
+ coords 1676 46.172 2329
+}
+GZ_BirdFlock BirdFlock_Vulture : "{6A356DC58D84B799}Prefabs/Animals/Birds/GZ_BirdFlock_Vulture.et" {
+ coords 1726 53.156 2344
+}
+GZ_BirdFlock BirdFlock_Chough : "{6A7862346809E4FC}Prefabs/Animals/Birds/GZ_BirdFlock_Chough.et" {
+ coords 1646 44 2304
+}
+GZ_BirdFlock BirdFlock_Magpie : "{6A9E4AA0D2937966}Prefabs/Animals/Birds/GZ_BirdFlock_Magpie.et" {
+ coords 1689 47.336 2343
+}
+GZ_BirdFlock BirdFlock_Kestrel : "{6AB2FDD1C468A2AA}Prefabs/Animals/Birds/GZ_BirdFlock_Kestrel.et" {
+ coords 1711 47.734 2379
+}
+GZ_BirdFlock BirdFlock_Crow : "{6AB30E23518C1A01}Prefabs/Animals/Birds/GZ_BirdFlock_Crow.et" {
+ coords 1701 48.984 2344
+}
+GZ_BirdFlock BirdFlock_BeardedVulture : "{6AC1372DF45661D8}Prefabs/Animals/Birds/GZ_BirdFlock_BeardedVulture.et" {
+ coords 1736 54.812 2304
+}
+GZ_BirdFlock BirdFlock_Eagle : "{6ACE5D8749C56C1F}Prefabs/Animals/Birds/GZ_BirdFlock_Eagle.et" {
+ coords 1776 57.781 2304
+}
+GZ_BirdFlock BirdFlock_Swallow : "{6AD34EEC6B244C48}Prefabs/Animals/Birds/GZ_BirdFlock_Swallow.et" {
+ coords 1756 56.312 2362
+}
+GZ_BirdFlock BirdFlock_Sparrow : "{6AE686ABE45E8077}Prefabs/Animals/Birds/GZ_BirdFlock_Sparrow.et" {
+ coords 1721 49.961 2369
+}
+GZ_BirdFlock BirdFlock_Pigeon : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ coords 1746 54.438 2364
+}

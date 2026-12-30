@@ -1,6 +1,9 @@
 GZ_BirdFlock {
  ID "6A95924F511D9861"
  components {
+  RplComponent "{6B3343E06F24480E}" {
+   Streamable Disabled
+  }
   SignalsManagerComponent "{6A768EBF1BD1D547}" {
   }
   SoundComponent "{6A67812536370921}" {

@@ -4,9 +4,13 @@ MetaFileClass {
   FBXResourceClass PC {
    ExportSkinning 1
    MaterialAssigns {
-    MaterialAssignClass "{6B6786541978AB08}" {
+    MaterialAssignClass "{6B50FDA2C1B26F98}" {
      SourceMaterial "GZ_Bird_Swallow_Sit"
      AssignedMaterial "{6B631A7A09D2363C}Assets/Animals/Birds/Data/GZ_Bird_Swallow_Sit_Body.emat"
+    }
+    MaterialAssignClass "{6BE4414AE1663526}" {
+     SourceMaterial "GZ_Bird_Swallow"
+     AssignedMaterial "{6BB2FEB9FC7F4A24}Assets/Animals/Birds/Data/GZ_Bird_Swallow_Body.emat"
     }
    }
    MeshParams {

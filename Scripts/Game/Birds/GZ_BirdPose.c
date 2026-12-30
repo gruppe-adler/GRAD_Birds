@@ -14,6 +14,10 @@ class GZ_BirdPose
 
 	protected static const vector ARM = "0 0 28";    // degrees the wing turns back in a dive, at the shoulder
 	protected static const vector HAND = "0 0 42";   // and at the wrist
+	protected static const vector PLATE_OUT = "13 -4 10";    // degrees a closed wing is held away from the body before it settles
+	protected static const ref array<string> PLATE_BONES = {"LPlate", "LPlateB", "RPlate", "RPlateB"};
+	protected static const ref array<string> ROOT_BONES = {"LRoot", "LRootB", "RRoot", "RRootB"};
+	protected static const float RAISE = 24;        // degrees: on the ground the wings of the clips would hang into it while they close
 	protected static const ref array<string> ANKLE_BONES = {"LLegAnkle", "RLegAnkle"};
 
 	float m_fLean;          // 0 = upright, 1 = beak on the ground
@@ -36,6 +40,14 @@ class GZ_BirdPose
 	protected int m_iMeasure;                   // frames until the toes are measured
 	float m_fSweep;         // 0..1, wings drawn back in a dive
 	float m_fClose;         // 0..1, the feathers of the flying model lie along the body
+	bool m_bPlates;         // the model has closed wings of its own besides those that can spread
+	float m_fShut = 1;      // 1 = the closed ones are seen, 0 = the others
+	float m_fSettle;        // 0..1, the closed wings are still held away from the body
+	float m_fSpread;        // 0..1, the wings of a standing bird are open
+	float m_fLift;          // 0..1, the shoulders of the open wings have come up to where our birds have them
+	float m_fStroke;        // degrees they are raised, on a path that leads forward and down
+	float m_fTwist;         // degrees their leading edge is turned up
+	float m_fBent;          // 0..1, the hand is bent on the way back up
 	vector m_vAir;          // degrees the head turns in flight: up, roll, right
 	protected float m_fBillKeep;    // degrees the bill still points up from before a change of the model
 	protected float m_fShownBill;
@@ -57,7 +69,12 @@ class GZ_BirdPose
 	vector m_vHeadShift;
 	protected float m_fShownBeak;
 	protected float m_fShownClose;
-	protected array<vector> m_aFold;            // null: this model needs no help to close its wings
+	protected GZ_BirdFold m_Fold;               // null: this model needs no help to close its wings
+	protected ref array<int> m_aPlates = {};    // closed wings: left, its back part, right, its back part
+	protected ref array<int> m_aRoots = {};     // the skin between the body and the open wings
+	protected vector m_vShownWings;
+	protected float m_fShownLift;
+	protected vector m_vShownBeat;
 	protected ref array<int> m_aFoldBones = {}; // left, right, left, ...
 	protected vector m_vShownArm;
 	protected int m_iBeak = -1;
@@ -131,11 +148,20 @@ class GZ_BirdPose
 		m_iTailEnd = anim.GetBoneIndex("Tail_2");
 		m_iFanRight = anim.GetBoneIndex("Tail_2_R");
 		m_bGull = anim.GetBoneIndex("LLegDigit32") == -1;
-		m_aFold = null;
+		m_Fold = null;
 		m_aFoldBones.Clear();
-		if (m_Joints)
-			m_aFold = GZ_BirdFolds.Get(entity.GetVObject().GetResourceName());
-		if (m_aFold)
+		m_aPlates.Clear();
+		foreach (string plate : PLATE_BONES)
+			m_aPlates.Insert(anim.GetBoneIndex(plate));
+		m_aRoots.Clear();
+		foreach (string root : ROOT_BONES)
+			m_aRoots.Insert(anim.GetBoneIndex(root));
+		// the landing model has the bones of the closed wings too, but only the open ones to show
+		m_bPlates = m_aPlates[0] != -1 && m_aRoots[0] != -1;
+		// our standing birds and the pigeon of the game, whose toes have no joints. The models that land keep the wings of the clip
+		if (entity.GetVObject() && (m_Joints || anim.GetBoneIndex("LLegToe1a") == -1))
+			m_Fold = GZ_BirdFolds.Get(entity.GetVObject().GetResourceName());
+		if (m_Fold)
 		{
 			foreach (string part : GZ_BirdFolds.BONES)
 			{
@@ -340,6 +366,13 @@ class GZ_BirdPose
 		m_fHeld = 0;
 		m_fSweep = 0;
 		m_fClose = 0;
+		m_fShut = 1;
+		m_fLift = 0;
+		m_fSettle = 0;
+		m_fSpread = 0;
+		m_fStroke = 0;
+		m_fTwist = 0;
+		m_fBent = 0;
 		m_vArm = vector.Zero;
 		m_vHand = vector.Zero;
 		m_fUneven = 0;
@@ -493,7 +526,7 @@ class GZ_BirdPose
 			m_fShownFan = open;
 			m_fShownEnd = m_fTailEnd;
 		}
-		bool closes = m_aFold && (m_fClose > 0 || m_fShownClose > 0);
+		bool closes = m_Fold && (m_bPlates || m_fClose > 0 || m_fShownClose > 0 || m_fSpread > 0 || m_vShownWings[2] > 0);
 		if (!closes && (m_bTips || m_fTipLeft != 0 || m_fTipRight != 0 || m_fFlutter != 0))
 		{
 			m_bTips = m_fTipLeft != 0 || m_fTipRight != 0 || m_fFlutter != 0;
@@ -532,8 +565,18 @@ class GZ_BirdPose
 			m_fShownSweep = m_fSweep;
 			m_vShownArm = flap;
 		}
-		if (m_aFold && Changed(m_fClose, m_fShownClose, 0.004))
-			CloseWings(entity, anim);
+		if (m_Fold)
+		{
+			vector wings = Vector(m_fShut, m_fSettle, m_fSpread);
+			vector beat = Vector(m_fStroke, m_fTwist, m_fBent * 60 + m_fUneven * 30);
+			if (Changed(m_fClose, m_fShownClose, 0.004) || Changed(m_fLift, m_fShownLift, 0.01) || vector.DistanceSq(wings, m_vShownWings) > 0.00001 || m_fSpread > 0 && vector.DistanceSq(beat, m_vShownBeat) > 0.1)
+			{
+				LayWings(entity, anim);
+				m_vShownWings = wings;
+				m_vShownBeat = beat;
+				m_fShownLift = m_fLift;
+			}
+		}
 		if (!m_bToes)
 			return;
 
@@ -609,27 +652,123 @@ class GZ_BirdPose
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Lays the feathers along the body, every section of the wing by its own turn
-	protected void CloseWings(IEntity entity, Animation anim)
+	//! All bones of the wings. Closed: every section by its own turn from the folded wing of the clip to where our closed wing lies. Open: from the same
+	//! folded wing to the spread one. When they are closed the closed wings of the model take their place
+	protected void LayWings(IEntity entity, Animation anim)
 	{
+		float shut = 0;
+		if (m_bPlates)
+			shut = Math.Clamp(m_fShut, 0, 1);
+		float size = 1 - 0.35 * shut;
+		if (shut >= 1)
+			size = 0.001;
 		foreach (int i, int bone : m_aFoldBones)
 		{
-			vector turn = m_aFold[i] * m_fClose;
-			vector extra = vector.Zero;
-			if (i < 2)
-				extra = m_vArm * (1 - m_fClose);
-			else if (i == 4 || i == 5)
-				extra = m_vHand * (1 - m_fClose);
-			// left wing of the gull's skeleton: axes the other way round
-			if (m_bGull && i % 2 == 0)
-				extra = -extra;
-			if (i < 2)
-				Set(entity, anim, bone, turn + extra, m_vWing);
+			if (shut >= 1 && i > 1)
+				break;      // hidden together with the arm
+
+			int side = i % 2;
+			float mirror = 1;
+			float more = m_fUneven;
+			if (side == 0)
+				mirror = -1;
 			else
-				Set(entity, anim, bone, turn + extra, "1 1 1");
+				more = -m_fUneven;
+			float spread = Math.Clamp(m_fSpread * (1 + more), 0, 1);
+			float close = m_fClose * (1 - spread);
+			vector turn = m_Fold.m_aTurns[i] * close;
+			if (i > 1)
+			{
+				float open = spread;
+				if (i > 3 && i < 18 || i > 25)
+					open *= 1 - 0.42 * m_fBent;     // the bones of the hand
+				SetWing(entity, anim, bone, turn, m_Fold.m_aOpen[i], open, 0, 0, side, "1 1 1", vector.Zero);
+				continue;
+			}
+			vector whole = m_vWing * (size * (1 + (m_Fold.m_fSize - 1) * close));
+			float up = Math.Clamp(Math.Max(close + spread, m_fLift), 0, 1);
+			if (shut >= 1)
+				up = 0;         // inside the body
+			float raise = m_fStroke * spread + RAISE * m_fLift * (1 - close) * (1 - spread);
+			SetWing(entity, anim, bone, turn, m_Fold.m_aOpen[i], spread, raise * mirror, -m_fTwist * spread, side, whole, m_Fold.m_aWay[side] * up);
+		}
+		if (m_bPlates)
+		{
+			float shown = 0.001;
+			if (shut > 0)
+				shown = 0.75 + 0.25 * shut;
+			float skin = 1;
+			if (shut >= 1)
+				skin = 0.001;
+			foreach (int root : m_aRoots)
+				Set(entity, anim, root, vector.Zero, Vector(skin, skin, skin));
+			vector held = PLATE_OUT * (m_fSettle * m_fSettle);
+			foreach (int p, int plate : m_aPlates)
+			{
+				if (p < 2)
+					Set(entity, anim, plate, held, Vector(shown, shown, shown));
+				else
+					Set(entity, anim, plate, Vector(-held[0], held[1], -held[2]), Vector(shown, shown, shown));
+			}
 		}
 		m_fShownClose = m_fClose;
 		m_bTips = true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \param turn   degrees as in Set, comes last
+	//! \param open   axis and degrees of the way to the spread wing, of which this share is done
+	//! \param stroke degrees around the axis of the beat
+	//! \param twist  degrees around the axis that raises the leading edge
+	protected void SetWing(IEntity entity, Animation anim, int bone, vector turn, vector open, float share, float stroke, float twist, int side, vector size, vector shift)
+	{
+		if (bone == -1)
+			return;
+
+		vector turned[4], mat[4];
+		Math3D.AnglesToMatrix(turn, turned);
+		float degrees = open.Length() * share;
+		vector way = open.Normalized();
+		for (int i = 0; i < 3; i++)
+		{
+			vector axis = vector.Zero;
+			axis[i] = 1;
+			if (twist != 0)
+				axis = Spun(axis, m_Fold.m_aLong[side], twist);
+			if (stroke != 0)
+				axis = Spun(axis, m_Fold.m_aAxis[side], stroke);
+			if (degrees > 0)
+				axis = Spun(axis, way, degrees);
+			mat[i] = (turned[0] * axis[0] + turned[1] * axis[1] + turned[2] * axis[2]) * size[i];
+		}
+		mat[3] = shift;
+		anim.SetBoneMatrix(entity, bone, mat);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return the vector turned around an axis of the length 1
+	static vector Spun(vector v, vector axis, float degrees)
+	{
+		float c = Math.Cos(degrees * Math.DEG2RAD);
+		float s = Math.Sin(degrees * Math.DEG2RAD);
+		vector across = Vector(axis[1] * v[2] - axis[2] * v[1], axis[2] * v[0] - axis[0] * v[2], axis[0] * v[1] - axis[1] * v[0]);
+		return v * c + across * s + axis * (vector.Dot(axis, v) * (1 - c));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Before the model is changed: the bones of the wings as they were built, other models have other bones in their places
+	void Free(IEntity entity)
+	{
+		Animation anim = entity.GetAnimation();
+		if (!anim || !m_bPlates)
+			return;
+
+		foreach (int plate : m_aPlates)
+			Set(entity, anim, plate, vector.Zero, "1 1 1");
+		foreach (int root : m_aRoots)
+			Set(entity, anim, root, vector.Zero, "1 1 1");
+		foreach (int bone : m_aFoldBones)
+			Set(entity, anim, bone, vector.Zero, "1 1 1");
 	}
 
 	//------------------------------------------------------------------------------------------------

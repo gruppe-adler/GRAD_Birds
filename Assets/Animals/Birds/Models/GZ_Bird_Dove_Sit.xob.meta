@@ -4,9 +4,13 @@ MetaFileClass {
   FBXResourceClass PC {
    ExportSkinning 1
    MaterialAssigns {
-    MaterialAssignClass "{6B6EDF26A39A4BAE}" {
+    MaterialAssignClass "{6BA625B3EB69DFD9}" {
      SourceMaterial "GZ_Bird_Dove_Sit"
      AssignedMaterial "{6BFFCCD7A11A3903}Assets/Animals/Birds/Data/GZ_Bird_Dove_Sit_Body.emat"
+    }
+    MaterialAssignClass "{6BC37D014989D88F}" {
+     SourceMaterial "GZ_Bird_Dove"
+     AssignedMaterial "{6B77BE4070F8B917}Assets/Animals/Birds/Data/GZ_Bird_Dove_Body.emat"
     }
    }
    MeshParams {
