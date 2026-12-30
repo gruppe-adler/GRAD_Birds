@@ -74,4 +74,5 @@ Ambient addon for **Arma Reforger**. It replaces fixed-curve ambient birds with 
 
 - **Technical Architecture & Asset Pipeline:** [Docs/birds/README.md](Docs/birds/README.md) · [Docs/birds/Nests_Research.md](Docs/birds/Nests_Research.md)
 - **Species Avatars & PR Assets:** [Docs/birds/avatars/](Docs/birds/avatars/)
+- **License:** [Arma Public License (APL)](LICENSE): share and adapt with credit, non-commercial, Arma games only. Third-party material keeps its own license.
 - **Third-Party Credits & Licenses:** [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md)

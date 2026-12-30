@@ -35,3 +35,9 @@ Credits
 - PBR Surface Textures: Poly Haven (CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/).
 - Bird Voices & Wing Audio: Generated with elevenlabs.io (non-commercial use).
 - Base skeletons, animations, and vanilla audio references: Bohemia Interactive (Arma Reforger).
+
+
+License
+
+Arma Public License (APL): https://www.bohemia.net/community/licenses/arma-public-license
+The third-party material named under Credits keeps its own license.
