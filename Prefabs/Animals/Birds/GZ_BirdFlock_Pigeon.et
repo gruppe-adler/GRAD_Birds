@@ -1,0 +1,32 @@
+GZ_BirdFlock {
+ ID "6A95924F511D9861"
+ components {
+  SignalsManagerComponent "{6A768EBF1BD1D547}" {
+  }
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{FA1B83C324484814}Sounds/Animals/Pigeon/Animals_Pigeon.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+   DistanceManagement 0
+   IncludeInactive 1
+  }
+ }
+ m_fCallPause 40
+ m_fWireShare 0.4
+ m_sWings "SOUND_WINGS_MEDIUM"
+ m_fWingsReach 12
+ m_iNests 8
+ m_iNestsPerHouse 3
+ m_fNestRadius 85
+ m_aNestModels {
+  "{6B2EA345ED008EBE}Prefabs/Animals/Birds/GZ_Nest_Pigeon.et"
+ }
+ m_eNestMode 1
+ m_fNestApart 1.2
+ m_fNestSitHeight 0.035
+ m_fNestReturnShare 0.4
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2F87FDF0CD035A}Particles/Animals/Feathers/GZ_Feathers_Pigeon_Burst.ptc"
+ m_sTrailFeathers "{6B2FD68E1F627554}Particles/Animals/Feathers/GZ_Feathers_Pigeon_Trail.ptc"
+}

@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.56 0.56 0.56 1
+ Cull none
+ MetalnessScale 0
+ BCRMap "{6BB8A0DF832962FD}Assets/Animals/Birds/Data/GZ_Bird_Vulture_Body_BCR.edds"
+ NMOMap "{6B6CBEF39D67A4A6}Assets/Animals/Birds/Data/GZ_Bird_Vulture_Body_NMO.edds"
+}

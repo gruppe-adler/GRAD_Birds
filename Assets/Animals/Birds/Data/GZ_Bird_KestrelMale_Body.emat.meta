@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6B7D74CE281D3C46}Assets/Animals/Birds/Data/GZ_Bird_KestrelMale_Body.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

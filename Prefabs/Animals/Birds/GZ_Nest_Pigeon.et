@@ -1,0 +1,8 @@
+GenericEntity {
+ ID "6B2E6C03C02CD1EB"
+ components {
+  MeshObject "{6B2E6E8FD3B441F7}" {
+   Object "{6B2EC6B6ABD1F299}Assets/Animals/Birds/Nests/GZ_Nest_Pigeon.xob"
+  }
+ }
+}

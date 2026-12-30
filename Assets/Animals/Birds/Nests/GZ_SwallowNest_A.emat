@@ -1,0 +1,8 @@
+MatPBRBasic {
+ Color 1 1 1 1
+ Cull none
+ MetalnessScale 0
+ RoughnessScale 1
+ BCRMap "{6B1E95B418D3465D}Assets/Animals/Birds/Nests/GZ_SwallowNest_A_BCR.edds"
+ NMOMap "{6B1E03E77A711BF9}Assets/Animals/Birds/Nests/GZ_SwallowNest_A_NMO.edds"
+}

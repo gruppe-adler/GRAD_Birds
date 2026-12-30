@@ -1,0 +1,47 @@
+MetaFileClass {
+ Name "{6B18D535B9EA124C}Assets/Animals/Birds/Models/GZ_Bird_Magpie_Land.xob"
+ Configurations {
+  FBXResourceClass PC {
+   ExportSkinning 1
+   MaterialAssigns {
+    MaterialAssignClass "{6BD1A33EF7C55A1D}" {
+     SourceMaterial "GZ_Bird_Magpie_Sit"
+     AssignedMaterial "{6B72D33F8747FD86}Assets/Animals/Birds/Data/GZ_Bird_Magpie_Sit_Body.emat"
+    }
+    MaterialAssignClass "{6BCA722CB9974DE4}" {
+     SourceMaterial "GZ_Bird_Magpie"
+     AssignedMaterial "{6B453FF538723ECF}Assets/Animals/Birds/Data/GZ_Bird_Magpie_Body.emat"
+    }
+   }
+   MeshParams {
+    MeshParam GZ_Bird_Magpie_Land {
+    }
+   }
+   Common TXOCommonClass "{6BF9FFE9307D211D}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{6BD48B50645B5E82}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6B98EEDB15018E9E}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6B39FEA1652AFBC3}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{6B7FA2AC666976EC}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{6BAF80B8EC832E60}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

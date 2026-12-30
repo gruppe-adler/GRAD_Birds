@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.75 0.75 0.75 1
+ Cull none
+ MetalnessScale 0
+ BCRMap "{6B18507754EB3EDA}Assets/Animals/Birds/Data/GZ_Bird_Eagle_Land_Body_BCR.edds"
+ NMOMap "{6B36E245E096E33F}Assets/Animals/Birds/Data/GZ_Bird_Eagle_Land_Body_NMO.edds"
+}

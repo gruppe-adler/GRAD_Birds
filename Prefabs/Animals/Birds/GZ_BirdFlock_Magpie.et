@@ -1,0 +1,87 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6A496B3B5039829E}Prefabs/Animals/Birds/GZ_Bird_Magpie.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6A0F27C67B3B4176}Sounds/Animals/Birds/GZ_Bird_Magpie.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sCall "SOUND_CALL"
+ m_sLandModel "{6B18D535B9EA124C}Assets/Animals/Birds/Models/GZ_Bird_Magpie_Land.xob"
+ m_sSitModel "{6B0649055CF9B783}Assets/Animals/Birds/Models/GZ_Bird_Magpie_Sit.xob"
+ m_fFootAhead 0.048
+ m_fToe 0.045
+ m_vKnee 0.055 -0.012 0
+ m_vHeel 0.037 -0.01 0
+ m_fHeadBob 0.5
+ m_iCount 2
+ m_bOwnRhythm 1
+ m_fCruise 9
+ m_fRoam 40
+ m_fMinHeight 4
+ m_fMaxHeight 12
+ m_fAirTime 8
+ m_fGroundTime 30
+ m_fFeedRadius 25
+ m_fWireShare 0.25
+ m_fPoleShare 0.35
+ m_fPerchGap 0.5
+ m_eGait 3
+ m_fWalkSpeed 0.3
+ m_fGroundRoam 6
+ m_fPeck 0.35
+ m_vWingShape 1 1 1
+ m_vTailShape 1 1 1
+ m_fBeatPace 1.15
+ m_fCohesion 0
+ m_fAlignment 0
+ m_fRunRadius 12
+ m_fCallPause 30
+ m_eHabits 32
+ m_fCarrionRadius 120
+ m_fCarrionDelay 45
+ m_fCarrionTime 50
+ m_iCarrionRank 1
+ m_fTailFlick 1.8
+ m_fDroppingTime 6
+ m_fDroppingSize 0.035
+ m_fBeakVoice 20
+ m_aVoices {
+  "SOUND_CALL_1:378664759889697995979957576674772654646630"
+  "SOUND_CALL_2:67978675989979699686773774853876857857727610"
+  "SOUND_CALL_3:3788888896969859689596994976950"
+  "SOUND_CALL_4:3587778796869799996958767457485464763640"
+  "SOUND_CALL_5:659987672520"
+  "SOUND_CALL_6:588635998420"
+  "SOUND_CALL_7:399510"
+  "SOUND_CALL_8:289820"
+  "SOUND_CALL_9:89740"
+  "SOUND_CALL_10:69930"
+  "SOUND_CALL_11:5799895968810"
+  "SOUND_CALL_12:77889989485210"
+  "SOUND_CALL_13:55878667299210"
+  "SOUND_CALL_14:1649497987910"
+  "SOUND_CALL_15:55878667199210"
+  "SOUND_CALL_16:367544997410"
+  "SOUND_CALL_17:078652996410"
+  "SOUND_CALL_18:599635875310"
+ }
+ m_sWings "SOUND_WINGS_MEDIUM"
+ m_fWingsReach 12
+ m_iNests 2
+ m_iNestsPerHouse 1
+ m_fNestRadius 85
+ m_aNestModels {
+  "{6B2EDAD485F890E7}Prefabs/Animals/Birds/GZ_Nest_Magpie.et"
+ }
+ m_eNestMode 2
+ m_fNestApart 10.0
+ m_fNestSitHeight 0.26
+ m_fNestReturnShare 0.55
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2FC834EE25C296}Particles/Animals/Feathers/GZ_Feathers_Magpie_Burst.ptc"
+ m_sTrailFeathers "{6B2F1193ED8E567C}Particles/Animals/Feathers/GZ_Feathers_Magpie_Trail.ptc"
+}

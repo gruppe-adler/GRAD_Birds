@@ -1,0 +1,8 @@
+MatPBRBasic {
+ Color 0.96 0.95 0.91 1
+ Cull none
+ MetalnessScale 0
+ RoughnessScale 1
+ BCRMap "{6B318580DEAA8F32}Assets/Animals/Birds/Nests/Data/GZ_NestTex_Whitewash_BCR.edds"
+ NMOMap "{6B31552CCC17A7F3}Assets/Animals/Birds/Nests/Data/GZ_NestTex_Whitewash_NMO.edds"
+}

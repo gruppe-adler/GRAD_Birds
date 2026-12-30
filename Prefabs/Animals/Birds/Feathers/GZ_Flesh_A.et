@@ -1,0 +1,8 @@
+GenericEntity {
+ ID "6B2FA034F7F68254"
+ components {
+  MeshObject "{6B2F4CF68BCDBB19}" {
+   Object "{6B2F202D480849B3}Assets/Animals/Birds/Feathers/GZ_Flesh_A.xob"
+  }
+ }
+}

@@ -1,0 +1,14 @@
+GenericEntity {
+ ID "6B2FC8A8123D108E"
+ components {
+  MeshObject "{6B2FA6C2EF785A64}" {
+   Object "{6B2F37256EB673D7}Assets/Animals/Birds/Feathers/GZ_Feather_B.xob"
+   Materials {
+    MaterialAssignClass "{6B2F3A7E0E7C0019}" {
+     SourceMaterial "GZ_Feather"
+     AssignedMaterial "{6B2F2A8E8C0A4506}Assets/Animals/Birds/Feathers/GZ_Feather_Crow.emat"
+    }
+   }
+  }
+ }
+}

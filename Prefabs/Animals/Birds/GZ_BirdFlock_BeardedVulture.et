@@ -1,0 +1,81 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6A1E2CFC15010851}Prefabs/Animals/Birds/GZ_Bird_BeardedVulture.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6A00DFA0BA41FC38}Sounds/Animals/Birds/GZ_Bird_BeardedVulture.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sCall "SOUND_CALL"
+ m_sLandModel "{6B1285D771EA80C4}Assets/Animals/Birds/Models/GZ_Bird_BeardedVulture_Land.xob"
+ m_sSitModel "{6B385C760CFE8064}Assets/Animals/Birds/Models/GZ_Bird_BeardedVulture_Sit.xob"
+ m_fFootAhead 0.125
+ m_fToe 0.079
+ m_vKnee 0.115 -0.026 0
+ m_vHeel 0.028 -0.014 0
+ m_fWaddle 1.6
+ m_fHeadBob 0
+ m_fWalkSpeed 0.45
+ m_iCount 1
+ m_eStyle 1
+ m_fCruise 14
+ m_fRoam 280
+ m_fMinHeight 35
+ m_fMaxHeight 110
+ m_fMaxTurn 4
+ m_fGlideShare 0.7
+ m_fSpacing 20
+ m_fAirTime 500
+ m_fGroundTime 120
+ m_fFeedRadius 80
+ m_fPoleShare 0
+ m_fGroundRoam 0
+ m_fPeck 0
+ m_vWingShape 1 1 1
+ m_vTailShape 1 1 1
+ m_fHeadSize 1
+ m_fBeatPace 0.7
+ m_fShowDistance 1200
+ m_fWireShare 0
+ m_fCallPause 90
+ m_eHabits 1536
+ m_fCarrionRadius 900
+ m_fCarrionDelay 200
+ m_fCarrionTime 60
+ m_iCarrionRank 3
+ m_fReach 0.3
+ m_fPerchGap 0.8
+ m_fRunRadius 40
+ m_fShotRadius 200
+ m_fVehicleRadius 60
+ m_fDroppingTime 8
+ m_fDroppingSize 0.14
+ m_eDropping 0
+ m_sBone "{6B1E68A85C6EE944}Assets/Animals/Birds/Bone/GZ_Bone_Sheep.xob"
+ m_fBeakVoice 10
+ m_aVoices {
+  "SOUND_CALL_1:799875310"
+  "SOUND_CALL_2:7998664330"
+  "SOUND_CALL_3:69997755210"
+  "SOUND_CALL_4:69997653320"
+ }
+ m_sWings "SOUND_WINGS_LARGE"
+ m_fWingsReach 32
+ m_fRise 0.35
+ m_iNests 1
+ m_iNestsPerHouse 1
+ m_fNestRadius 200
+ m_aNestModels {
+  "{6B2E374CAD0E7778}Prefabs/Animals/Birds/GZ_Nest_BeardedVulture.et"
+ }
+ m_eNestMode 3
+ m_fNestApart 25.0
+ m_fNestSitHeight 0.42
+ m_fNestReturnShare 0.7
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2F7B076C5EAC4C}Particles/Animals/Feathers/GZ_Feathers_BeardedVulture_Burst.ptc"
+ m_sTrailFeathers "{6B2FD5F53254CD4F}Particles/Animals/Feathers/GZ_Feathers_BeardedVulture_Trail.ptc"
+}

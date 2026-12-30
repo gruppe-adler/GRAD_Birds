@@ -1,0 +1,70 @@
+MetaFileClass {
+ Name "{6B2ED6CB89CA276F}Assets/Animals/Birds/Nests/GZ_Nest_Vulture.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{6B2E60E484672A6C}" {
+     SourceMaterial "GZ_NestMat_TwigsDense"
+     AssignedMaterial "{6B2E6E8DA6177A64}Assets/Animals/Birds/Nests/Data/GZ_NestMat_TwigsDense.emat"
+    }
+    MaterialAssignClass "{6B2ED08051B718EA}" {
+     SourceMaterial "GZ_NestMat_GrassWoven"
+     AssignedMaterial "{6B2EF02F5A2A6B11}Assets/Animals/Birds/Nests/Data/GZ_NestMat_GrassWoven.emat"
+    }
+    MaterialAssignClass "{6B2EC4A07E47071B}" {
+     SourceMaterial "GZ_NestMat_Whitewash"
+     AssignedMaterial "{6B2ED15157D9048E}Assets/Animals/Birds/Nests/Data/GZ_NestMat_Whitewash.emat"
+    }
+    MaterialAssignClass "{6B2EC5A7D53081BB}" {
+     SourceMaterial "GZ_NestMat_Scrape"
+     AssignedMaterial "{6B2E9EF800DAE482}Assets/Animals/Birds/Nests/Data/GZ_NestMat_Scrape.emat"
+    }
+    MaterialAssignClass "{6B2ED03F6048CC78}" {
+     SourceMaterial "GZ_NestMat_BarkPale"
+     AssignedMaterial "{6B2E238A5B98F3D2}Assets/Animals/Birds/Nests/Data/GZ_NestMat_BarkPale.emat"
+    }
+    MaterialAssignClass "{6B2E870E566BAD99}" {
+     SourceMaterial "GZ_NestMat_Bark"
+     AssignedMaterial "{6B2EBDD083309BBE}Assets/Animals/Birds/Nests/Data/GZ_NestMat_Bark.emat"
+    }
+    MaterialAssignClass "{6B2EC82EDA352FD5}" {
+     SourceMaterial "GZ_NestMat_Twigs"
+     AssignedMaterial "{6B2E1BEDF33BB748}Assets/Animals/Birds/Nests/Data/GZ_NestMat_Twigs.emat"
+    }
+    MaterialAssignClass "{6B2EE7B701A83D0E}" {
+     SourceMaterial "GZ_NestMat_Grass"
+     AssignedMaterial "{6B2E7B941DCCD256}Assets/Animals/Birds/Nests/Data/GZ_NestMat_Grass.emat"
+    }
+   }
+   MeshParams {
+    MeshParam GZ_Nest_Vulture {
+    }
+   }
+   Common TXOCommonClass "{86545BF5EB0733DA}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{1D11EB4BFAC85F24}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{7820420373984FC0}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{29BD36E4583A9D45}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{7E7C47806A065B02}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{C24222B18FE90739}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

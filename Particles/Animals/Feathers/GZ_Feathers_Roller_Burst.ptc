@@ -1,0 +1,431 @@
+EffectDef {
+ Version 2
+ Emitters {
+  EmitterDef wing {
+   ShapeType Sphere
+   ShapeSize 0.14 0.12 0.14
+   ConeAngle 360 0 360
+   MaxNum 10
+   BirthRate 50000
+   LodMin 0
+   LodMax 1
+   ParticleType Prefab
+   Material "{6B2F0278DC1EC46F}Assets/Animals/Birds/Feathers/GZ_Feather_Down.emat"
+   Prefab "{6B2FF62D532DE7DB}Prefabs/Animals/Birds/Feathers/GZ_Feather_Roller_A.et"
+   SizeMultiplier 0.825
+   SizeRND 0.206
+   RotMultiplier_3D 110 200 110
+   RotRND_3D 180 260 180
+   RandomAngle 1
+   RandomRotDir 1
+   RandomRotationSpace 1
+   RotationSpeedMast {
+    0 1 0.15 0.65 0.5 0.35 1 0.15
+   }
+   Velocity 2.2
+   VelocityRND 4.6
+   AirResistance 3.8
+   AirResistanceRND 1.8
+   WindInfluence 0.72
+   GravityMultiply 0.045
+   GravityMultiplyRND 0.035
+   EnableCollisions 1
+   NormalRestitution 0.45
+   TagentialRestitution 0.85
+   Friction 0.02
+   RotDampBySliding 1
+   Lifetime 12
+   LifetimeRND 6
+   LifetimeShortening 0
+   Alpha {
+    0 1 1 1
+   }
+   Size {
+    0 1 0.75 1 1 0
+   }
+   EmittingTime 0.02
+   Repeat 0
+  }
+  EmitterDef body {
+   ShapeType Sphere
+   ShapeSize 0.14 0.12 0.14
+   ConeAngle 360 0 360
+   MaxNum 47
+   BirthRate 50000
+   LodMin 0
+   LodMax 1
+   ParticleType Prefab
+   Material "{6B2F0278DC1EC46F}Assets/Animals/Birds/Feathers/GZ_Feather_Down.emat"
+   Prefab "{6B2FA518247D5DA2}Prefabs/Animals/Birds/Feathers/GZ_Feather_Roller_B.et"
+   SizeMultiplier 0.393
+   SizeRND 0.0983
+   RotMultiplier_3D 140 220 140
+   RotRND_3D 200 260 200
+   RandomAngle 1
+   RandomRotDir 1
+   RandomRotationSpace 1
+   RotationSpeedMast {
+    0 1 0.15 0.65 0.5 0.35 1 0.15
+   }
+   Velocity 2.4
+   VelocityRND 5.4
+   AirResistance 4.4
+   AirResistanceRND 2.2
+   WindInfluence 0.85
+   GravityMultiply 0.025
+   GravityMultiplyRND 0.025
+   EnableCollisions 1
+   NormalRestitution 0.45
+   TagentialRestitution 0.85
+   Friction 0.02
+   RotDampBySliding 1
+   Lifetime 10
+   LifetimeRND 5
+   LifetimeShortening 0
+   Alpha {
+    0 1 1 1
+   }
+   Size {
+    0 1 0.75 1 1 0
+   }
+   EmittingTime 0.02
+   Repeat 0
+  }
+  EmitterDef small {
+   ShapeType Sphere
+   ShapeSize 0.14 0.12 0.14
+   ConeAngle 360 0 360
+   MaxNum 85
+   BirthRate 50000
+   LodMin 0
+   LodMax 1
+   ParticleType Prefab
+   Material "{6B2F0278DC1EC46F}Assets/Animals/Birds/Feathers/GZ_Feather_Down.emat"
+   Prefab "{6B2F0199277A3E06}Prefabs/Animals/Birds/Feathers/GZ_Feather_Roller_C.et"
+   SizeMultiplier 0.378
+   SizeRND 0.0945
+   RotMultiplier_3D 190 240 190
+   RotRND_3D 240 280 240
+   RandomAngle 1
+   RandomRotDir 1
+   RandomRotationSpace 1
+   RotationSpeedMast {
+    0 1 0.15 0.65 0.5 0.35 1 0.15
+   }
+   Velocity 2.8
+   VelocityRND 6.2
+   AirResistance 5.0
+   AirResistanceRND 2.6
+   WindInfluence 0.95
+   GravityMultiply 0.012
+   GravityMultiplyRND 0.018
+   EnableCollisions 1
+   NormalRestitution 0.45
+   TagentialRestitution 0.85
+   Friction 0.02
+   RotDampBySliding 1
+   Lifetime 9
+   LifetimeRND 5
+   LifetimeShortening 0
+   Alpha {
+    0 1 1 1
+   }
+   Size {
+    0 1 0.75 1 1 0
+   }
+   EmittingTime 0.02
+   Repeat 0
+  }
+  EmitterDef down {
+   ShapeType Sphere
+   ShapeSize 0.18 0.16 0.18
+   ConeAngle 360 0 360
+   MaxNum 72
+   BirthRate 50000
+   LodMin 0
+   LodMax 1
+   Material "{6B2F0278DC1EC46F}Assets/Animals/Birds/Feathers/GZ_Feather_Down.emat"
+   SizeMultiplier 0.0141
+   SizeRND 0.00988
+   ScaleX 0.45
+   RotMultiplier 90
+   RandomRotDir 1
+   RandomAngle 1
+   BillboardingType Full
+   FlipU Random
+   Velocity 2.0
+   VelocityRND 4.5
+   AirResistance 5.2
+   AirResistanceRND 2.4
+   WindInfluence 1.0
+   GravityMultiply 0.006
+   GravityMultiplyRND 0.012
+   AnimFPS 0
+   AnimOnce 0
+   LifetimeByAnim 0
+   RandomFrame 1
+   Lifetime 7
+   LifetimeRND 5
+   Color {
+    0 0.322 0.471 0.497 1 0.322 0.471 0.497
+   }
+   Alpha {
+    0 0.5 0.65 0.38 1 0
+   }
+   Size {
+    0 0.6 0.1 1 1 1
+   }
+   EmittingTime 0.02
+   Repeat 0
+  }
+  EmitterDef flesh_a {
+   ShapeType Sphere
+   ShapeSize 0.04 0.04 0.04
+   ConeAngle 360 0 360
+   MaxNum 3
+   BirthRate 50000
+   LodMin 0
+   LodMax 1
+   ParticleType Prefab
+   Material "{6B2F0278DC1EC46F}Assets/Animals/Birds/Feathers/GZ_Feather_Down.emat"
+   Prefab "{6B2FEDA24CDFD6A3}Prefabs/Animals/Birds/Feathers/GZ_Flesh_A.et"
+   SizeMultiplier 0.112
+   SizeRND 0.0781
+   RotMultiplier_3D 300 200 300
+   RotRND_3D 400 400 400
+   RandomAngle 1
+   RandomRotDir 1
+   RandomRotationSpace 1
+   RotationSpeedMast {
+    0 1 0.02 1 0.05 0 1 0
+   }
+   Velocity 2.4
+   VelocityRND 4.0
+   AirResistance 0.25
+   AirResistanceRND 0.2
+   WindInfluence 0
+   GravityMultiply 1
+   GravityMultiplyRND 0
+   EnableCollisions 1
+   NormalRestitution 0.03
+   TagentialRestitution 0
+   Friction 1
+   RotDampBySliding 20
+   Lifetime 35
+   LifetimeRND 10
+   LifetimeShortening 0
+   Alpha {
+    0 1 1 1
+   }
+   Size {
+    0 1 0.94 1 1 0
+   }
+   EmittingTime 0.02
+   Repeat 0
+  }
+  EmitterDef flesh_b {
+   ShapeType Sphere
+   ShapeSize 0.04 0.04 0.04
+   ConeAngle 360 0 360
+   MaxNum 3
+   BirthRate 50000
+   LodMin 0
+   LodMax 1
+   ParticleType Prefab
+   Material "{6B2F0278DC1EC46F}Assets/Animals/Birds/Feathers/GZ_Feather_Down.emat"
+   Prefab "{6B2F590FDE65698C}Prefabs/Animals/Birds/Feathers/GZ_Flesh_B.et"
+   SizeMultiplier 0.128
+   SizeRND 0.0898
+   RotMultiplier_3D 300 200 300
+   RotRND_3D 400 400 400
+   RandomAngle 1
+   RandomRotDir 1
+   RandomRotationSpace 1
+   RotationSpeedMast {
+    0 1 0.02 1 0.05 0 1 0
+   }
+   Velocity 2.4
+   VelocityRND 4.0
+   AirResistance 0.25
+   AirResistanceRND 0.2
+   WindInfluence 0
+   GravityMultiply 1
+   GravityMultiplyRND 0
+   EnableCollisions 1
+   NormalRestitution 0.03
+   TagentialRestitution 0
+   Friction 1
+   RotDampBySliding 20
+   Lifetime 35
+   LifetimeRND 10
+   LifetimeShortening 0
+   Alpha {
+    0 1 1 1
+   }
+   Size {
+    0 1 0.94 1 1 0
+   }
+   EmittingTime 0.02
+   Repeat 0
+  }
+  EmitterDef flesh_c {
+   ShapeType Sphere
+   ShapeSize 0.04 0.04 0.04
+   ConeAngle 360 0 360
+   MaxNum 1
+   BirthRate 50000
+   LodMin 0
+   LodMax 1
+   ParticleType Prefab
+   Material "{6B2F0278DC1EC46F}Assets/Animals/Birds/Feathers/GZ_Feather_Down.emat"
+   Prefab "{6B2F8E0D601563A0}Prefabs/Animals/Birds/Feathers/GZ_Flesh_C.et"
+   SizeMultiplier 0.112
+   SizeRND 0.0781
+   RotMultiplier_3D 300 200 300
+   RotRND_3D 400 400 400
+   RandomAngle 1
+   RandomRotDir 1
+   RandomRotationSpace 1
+   RotationSpeedMast {
+    0 1 0.02 1 0.05 0 1 0
+   }
+   Velocity 2.4
+   VelocityRND 4.0
+   AirResistance 0.25
+   AirResistanceRND 0.2
+   WindInfluence 0
+   GravityMultiply 1
+   GravityMultiplyRND 0
+   EnableCollisions 1
+   NormalRestitution 0.03
+   TagentialRestitution 0
+   Friction 1
+   RotDampBySliding 20
+   Lifetime 35
+   LifetimeRND 10
+   LifetimeShortening 0
+   Alpha {
+    0 1 1 1
+   }
+   Size {
+    0 1 0.94 1 1 0
+   }
+   EmittingTime 0.02
+   Repeat 0
+  }
+  EmitterDef blood_cloud {
+   ShapeType Sphere
+   ShapeSize 0.02 0.02 0.02
+   LodMin 0
+   LodMax 1
+   BillboardingType Full
+   RandomAngle 1
+   RandomRotDir 1
+   AnimOnce 0
+   AnimFPS 0
+   LifetimeByAnim 0
+   RandomFrame 1
+   Color {
+    0 0.062 0.005 0.004 1 0.035 0.003 0.003
+   }
+   EmittingTime 0.02
+   Repeat 0
+   ConeAngle 360 0 90
+   MaxNum 2
+   BirthRate 400
+   Material "{6B2D897C94427523}Particles/_Materials/Fluid/Blood_splatter_02.emat"
+   SizeMultiplier 0.159
+   SizeRND 0.116
+   FlipU Random
+   Velocity 0.8
+   VelocityRND 1.6
+   AirResistance 3
+   WindInfluence 0.4
+   GravityMultiply 0.35
+   Lifetime 0.28
+   LifetimeRND 0.25
+   Alpha {
+    0 0.9 0.4 0.6 1 0
+   }
+   Size {
+    0 0.3 0.35 0.85 1 1.2
+   }
+  }
+  EmitterDef blood_streaks {
+   ShapeType Sphere
+   ShapeSize 0.02 0.02 0.02
+   LodMin 0
+   LodMax 1
+   BillboardingType Full
+   RandomAngle 0
+   RandomRotDir 1
+   AnimOnce 0
+   AnimFPS 0
+   LifetimeByAnim 0
+   RandomFrame 1
+   Color {
+    0 0.062 0.005 0.004 1 0.035 0.003 0.003
+   }
+   EmittingTime 0.02
+   Repeat 0
+   ConeAngle 360 0 100
+   MaxNum 3
+   BirthRate 400
+   Material "{5A939336004F3C25}Particles/_Materials/Fluid/Water_Base_Splash_Blood_01.emat"
+   SizeMultiplier 0.116
+   SizeRND 0.116
+   VelAngle 1
+   Velocity 1.8
+   VelocityRND 3.0
+   AirResistance 1
+   GravityMultiply 0.8
+   Lifetime 0.22
+   LifetimeRND 0.25
+   Alpha {
+    0 0.9 0.6 0.7 1 0
+   }
+   Size {
+    0 0.15 0.5 0.8 1 1.1
+   }
+  }
+  EmitterDef blood_drops {
+   ShapeType Sphere
+   ShapeSize 0.02 0.02 0.02
+   LodMin 0
+   LodMax 1
+   BillboardingType Full
+   RandomAngle 1
+   RandomRotDir 1
+   AnimOnce 0
+   AnimFPS 0
+   LifetimeByAnim 0
+   RandomFrame 1
+   Color {
+    0 0.25 0.02 0.016 1 0.2 0.015 0.012
+   }
+   EmittingTime 0.02
+   Repeat 0
+   ConeAngle 360 0 110
+   MaxNum 12
+   BirthRate 1500
+   Material "{0583F3B3DD46E8FD}Particles/_Materials/Fluid/Blood_Red_Stones.emat"
+   SizeMultiplier 0.005
+   SizeRND 0.009
+   ScaleX 0.6
+   Velocity 1.6
+   VelocityRND 4.0
+   AirResistance 0.3
+   GravityMultiply 1
+   EnableCollisions 1
+   LifetimeShortening 1
+   Lifetime 1.6
+   LifetimeRND 0.8
+   Alpha {
+    0 1 0.9 1 1 0
+   }
+   Size {
+    0 1 1 0.8
+   }
+  }
+ }
+}

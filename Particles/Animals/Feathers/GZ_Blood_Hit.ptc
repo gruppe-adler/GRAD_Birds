@@ -1,0 +1,119 @@
+EffectDef {
+ Version 2
+ Emitters {
+  EmitterDef blood_cloud {
+   ShapeType Sphere
+   ShapeSize 0.02 0.02 0.02
+   LodMin 0
+   LodMax 1
+   BillboardingType Full
+   RandomAngle 1
+   RandomRotDir 1
+   AnimOnce 0
+   AnimFPS 0
+   LifetimeByAnim 0
+   RandomFrame 1
+   Color {
+    0 0.062 0.005 0.004 1 0.035 0.003 0.003
+   }
+   EmittingTime 0.02
+   Repeat 0
+   ConeAngle 360 0 90
+   MaxNum 3
+   BirthRate 400
+   Material "{6B2D897C94427523}Particles/_Materials/Fluid/Blood_splatter_02.emat"
+   SizeMultiplier 0.22
+   SizeRND 0.16
+   FlipU Random
+   Velocity 0.6400000000000001
+   VelocityRND 1.2800000000000002
+   AirResistance 3
+   WindInfluence 0.4
+   GravityMultiply 0.35
+   Lifetime 0.28
+   LifetimeRND 0.25
+   Alpha {
+    0 0.9 0.4 0.6 1 0
+   }
+   Size {
+    0 0.3 0.35 0.85 1 1.2
+   }
+  }
+  EmitterDef blood_streaks {
+   ShapeType Sphere
+   ShapeSize 0.02 0.02 0.02
+   LodMin 0
+   LodMax 1
+   BillboardingType Full
+   RandomAngle 0
+   RandomRotDir 1
+   AnimOnce 0
+   AnimFPS 0
+   LifetimeByAnim 0
+   RandomFrame 1
+   Color {
+    0 0.062 0.005 0.004 1 0.035 0.003 0.003
+   }
+   EmittingTime 0.02
+   Repeat 0
+   ConeAngle 360 0 100
+   MaxNum 4
+   BirthRate 400
+   Material "{5A939336004F3C25}Particles/_Materials/Fluid/Water_Base_Splash_Blood_01.emat"
+   SizeMultiplier 0.16
+   SizeRND 0.16
+   VelAngle 1
+   Velocity 1.4400000000000002
+   VelocityRND 2.4000000000000004
+   AirResistance 1
+   GravityMultiply 0.8
+   Lifetime 0.22
+   LifetimeRND 0.25
+   Alpha {
+    0 0.9 0.6 0.7 1 0
+   }
+   Size {
+    0 0.15 0.5 0.8 1 1.1
+   }
+  }
+  EmitterDef blood_drops {
+   ShapeType Sphere
+   ShapeSize 0.02 0.02 0.02
+   LodMin 0
+   LodMax 1
+   BillboardingType Full
+   RandomAngle 1
+   RandomRotDir 1
+   AnimOnce 0
+   AnimFPS 0
+   LifetimeByAnim 0
+   RandomFrame 1
+   Color {
+    0 0.25 0.02 0.016 1 0.2 0.015 0.012
+   }
+   EmittingTime 0.02
+   Repeat 0
+   ConeAngle 360 0 110
+   MaxNum 16
+   BirthRate 1500
+   Material "{0583F3B3DD46E8FD}Particles/_Materials/Fluid/Blood_Red_Stones.emat"
+   SizeMultiplier 0.005
+   SizeRND 0.009
+   ScaleX 0.6
+   Velocity 1.2800000000000002
+   VelocityRND 3.2
+   AirResistance 0.3
+   GravityMultiply 1
+   EnableCollisions 1
+   LifetimeShortening 1
+   Lifetime 1.6
+   LifetimeRND 0.8
+   Alpha {
+    0 1 0.9 1 1 0
+   }
+   Size {
+    0 1 1 0.8
+   }
+  }
+ }
+}

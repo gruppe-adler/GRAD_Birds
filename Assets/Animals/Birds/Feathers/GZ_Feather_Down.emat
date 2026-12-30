@@ -1,0 +1,12 @@
+Particle {
+ Color 1 1 1 1
+ AlbedoMap "{6B2F47612A226A2F}Assets/Animals/Birds/Feathers/GZ_Feather_Down_BCA.edds" clampu clampv
+ NormalMap "{5A67EEB7E9758F16}Particles/_Textures/1x1_blank_N.edds"
+ ReceiveShadow 1
+ ReceiveProbesLighting 1
+ ReceiveLights 1
+ TileU 3
+ TileV 2
+ Softness 0.05
+ CameraBlendFar 0.2
+}

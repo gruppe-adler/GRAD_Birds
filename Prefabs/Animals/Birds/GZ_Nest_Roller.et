@@ -1,0 +1,8 @@
+GenericEntity {
+ ID "6B2E73EFAE05D7FF"
+ components {
+  MeshObject "{6B2EDB2556310DD3}" {
+   Object "{6B2E3E20ADEE7165}Assets/Animals/Birds/Nests/GZ_Nest_Roller.xob"
+  }
+ }
+}

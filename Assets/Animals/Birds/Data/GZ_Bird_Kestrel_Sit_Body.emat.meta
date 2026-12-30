@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6B79AF91657D8E52}Assets/Animals/Birds/Data/GZ_Bird_Kestrel_Sit_Body.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

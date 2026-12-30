@@ -1,0 +1,79 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6A23455DE3E2B2E4}Prefabs/Animals/Birds/GZ_Bird_Sparrow.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6AD417BCB9DAFB45}Sounds/Animals/Birds/GZ_Bird_Sparrow.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sCall "SOUND_CALL"
+ m_sLandModel "{6B38F791F66FEEB0}Assets/Animals/Birds/Models/GZ_Bird_Sparrow_Land.xob"
+ m_sSitModel "{6BF2CA3F8FD88C50}Assets/Animals/Birds/Models/GZ_Bird_Sparrow_Sit.xob"
+ m_fToe 0.054
+ m_vKnee 0.045 -0.03 0
+ m_vHeel 0.016 -0.011 0
+ m_fHeadBob 0
+ m_iCount 14
+ m_bOwnRhythm 1
+ m_fCruise 9
+ m_fRoam 25
+ m_fMinHeight 3
+ m_fMaxHeight 8
+ m_fMaxTurn 16
+ m_fAirTime 5
+ m_fGroundTime 22
+ m_fFeedRadius 14
+ m_fLandRadius 3
+ m_fWireShare 0.45
+ m_fPerchGap 0.13
+ m_eGait 2
+ m_fGroundRoam 2.5
+ m_fPeck 0.55
+ m_fBeatPace 2
+ m_fCohesion 0
+ m_fAlignment 0
+ m_fSpacing 0.8
+ m_fGlideShare 0.3
+ m_fRunRadius 6
+ m_fVehicleRadius 20
+ m_fShowDistance 220
+ m_fCallPause 6
+ m_sSong "SOUND_SONG"
+ m_vWingShape 1 1 1
+ m_vTailShape 1 1 1
+ m_fHeadSize 1
+ m_eHabits 2176
+ m_fDroppingTime 5
+ m_fDroppingSize 0.012
+ m_fBeakVoice 22
+ m_aVoices {
+  "SOUND_CALL_1:46960000000000000000000046930"
+  "SOUND_CALL_2:89810"
+  "SOUND_CALL_3:39900000000000000000000004640"
+  "SOUND_SONG_1:0034024993257400025797145542335674694540017934510"
+  "SOUND_SONG_2:057500277600054300369991445011000449841033254110"
+  "SOUND_SONG_3:17685563896653379998003556978200489704596757850"
+  "SOUND_SONG_4:06932033974544462551304971245672499400997000110"
+  "SOUND_SONG_5:2156555046304436630454024555359963995901430040"
+  "SOUND_SONG_6:0321039703442500499155100986005313510469930020"
+  "SOUND_SONG_7:000799423357623998011130210306624466470666960430"
+ }
+ m_sWings "SOUND_WINGS_SMALL"
+ m_fWingsReach 9
+ m_iNests 6
+ m_iNestsPerHouse 3
+ m_fNestRadius 60
+ m_aNestModels {
+  "{6B2E9CD2F5420EBD}Prefabs/Animals/Birds/GZ_Nest_Sparrow.et"
+ }
+ m_eNestMode 0
+ m_fNestApart 1.0
+ m_fNestSitHeight -0.065
+ m_fNestReturnShare 0.35
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2FC2F8C1D52949}Particles/Animals/Feathers/GZ_Feathers_Sparrow_Burst.ptc"
+ m_sTrailFeathers "{6B2F00B2852AC893}Particles/Animals/Feathers/GZ_Feathers_Sparrow_Trail.ptc"
+}

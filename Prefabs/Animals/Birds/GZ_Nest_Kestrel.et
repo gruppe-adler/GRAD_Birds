@@ -1,0 +1,8 @@
+GenericEntity {
+ ID "6B2EC3E49F3A1B59"
+ components {
+  MeshObject "{6B2EE4DCEFFB30DD}" {
+   Object "{6B2EE0039A3FC693}Assets/Animals/Birds/Nests/GZ_Nest_Kestrel.xob"
+  }
+ }
+}

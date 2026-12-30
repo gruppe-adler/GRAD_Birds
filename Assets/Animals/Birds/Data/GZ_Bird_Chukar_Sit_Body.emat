@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.6 0.6 0.6 1
+ Cull none
+ MetalnessScale 0
+ BCRMap "{6B227BB5004EA2A2}Assets/Animals/Birds/Data/GZ_Bird_Chukar_Sit_Body_BCR.edds"
+ NMOMap "{6BF5796274463D55}Assets/Animals/Birds/Data/GZ_Bird_Chukar_Sit_Body_NMO.edds"
+}

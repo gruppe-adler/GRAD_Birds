@@ -1,0 +1,8 @@
+GenericEntity {
+ ID "6B2E563D7847FE9D"
+ components {
+  MeshObject "{6B2EA85B08BE150A}" {
+   Object "{6B2E31E64A36DE21}Assets/Animals/Birds/Nests/GZ_Nest_BeardedVulture.xob"
+  }
+ }
+}

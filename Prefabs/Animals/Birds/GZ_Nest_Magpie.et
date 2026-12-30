@@ -1,0 +1,8 @@
+GenericEntity {
+ ID "6B2EDB95AE476D9D"
+ components {
+  MeshObject "{6B2EBB1E8F9D74D8}" {
+   Object "{6B2E63FD6B296894}Assets/Animals/Birds/Nests/GZ_Nest_Magpie.xob"
+  }
+ }
+}

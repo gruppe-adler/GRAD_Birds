@@ -1,0 +1,13 @@
+MatPBRDecal {
+ Color 0.78 0.78 0.78 1
+ ZBias 2
+ Sort decal
+ SortBias 2
+ SurfaceProperties "{7898C33735EFBBB0}Common/Materials/Game/Core/default.gamemat"
+ AlphaTest 0.03
+ BlendMode AlphaBlend
+ AtlasLayout "4x4"
+ BCRMap "{6B1DCFB76A62E2CC}Assets/Animals/Birds/Droppings/GZ_Dropping_Streak_BCR.edds"
+ OpacityMap "{6B1D62F67AADE5C1}Assets/Animals/Birds/Droppings/GZ_Dropping_Streak_A.edds"
+ NMOMap "{6B1D954A5A9B8A2F}Assets/Animals/Birds/Droppings/GZ_Dropping_Streak_NMO.edds"
+}

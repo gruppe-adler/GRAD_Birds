@@ -1,0 +1,9 @@
+GenericEntity : "{93DE9B456D718A11}Prefabs/Animals/Birds/Columba_livia_domestica/Columba_livia_domestica.et" {
+ ID "5AA2C0C1ABC8E5D7"
+ components {
+  MeshObject "{5AA2C0C1ABC8E5DF}" {
+   Object "{6B8DB83EC8EB41CE}Assets/Animals/Birds/Models/GZ_Bird_Swallow.xob"
+  }
+ }
+ scale 0.53
+}

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6BD3DFB6C96F2107}Assets/Animals/Birds/Data/GZ_Bird_Swallow_Land_Body.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

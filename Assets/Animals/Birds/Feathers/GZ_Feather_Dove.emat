@@ -1,0 +1,9 @@
+MatPBRBasic {
+ Color 1 1 1 1
+ Cull none
+ AlphaTest 0.4
+ MetalnessScale 0
+ RoughnessScale 1
+ BCRMap "{6B2F8294CA3D4817}Assets/Animals/Birds/Feathers/GZ_Feather_Dove_BCR.edds"
+ OpacityMap "{6B2F459F7E65B623}Assets/Animals/Birds/Feathers/GZ_Feather_Dove_A.edds"
+}

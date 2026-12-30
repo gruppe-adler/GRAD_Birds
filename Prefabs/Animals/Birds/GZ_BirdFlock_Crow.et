@@ -1,0 +1,84 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6A2CBF5E8AD4D4B6}Prefabs/Animals/Birds/GZ_Bird_Crow.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6ADB596C8FA2BCB8}Sounds/Animals/Birds/GZ_Bird_Crow.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sCall "SOUND_CALL"
+ m_sLandModel "{6B56AE996B45F486}Assets/Animals/Birds/Models/GZ_Bird_Crow_Land.xob"
+ m_sSitModel "{6B680C7A9AB53FFE}Assets/Animals/Birds/Models/GZ_Bird_Crow_Sit.xob"
+ m_fToe 0.045
+ m_vKnee 0.048 -0.02 0
+ m_vHeel 0.034 -0.012 0
+ m_fHeadBob 0.5
+ m_fWaddle 1.3
+ m_iCount 5
+ m_bOwnRhythm 1
+ m_fCruise 10
+ m_fRoam 90
+ m_fMinHeight 10
+ m_fMaxHeight 35
+ m_fMaxTurn 8
+ m_fAirTime 25
+ m_fGroundTime 50
+ m_fFeedRadius 35
+ m_fWireShare 0.3
+ m_fPoleShare 0.35
+ m_fPerchGap 0.6
+ m_eGait 3
+ m_fWalkSpeed 0.35
+ m_fGroundRoam 6
+ m_fPeck 0.35
+ m_vWingShape 1 1 1
+ m_vTailShape 1 1 1
+ m_fHeadSize 1
+ m_fBeatPace 0.8
+ m_fCohesion 0
+ m_fAlignment 0
+ m_fSpacing 3
+ m_fRunRadius 16
+ m_fShowDistance 600
+ m_fPerchRadius 140
+ m_fCallPause 25
+ m_eHabits 288
+ m_fCarrionRadius 350
+ m_fCarrionDelay 25
+ m_fCarrionTime 90
+ m_iCarrionRank 2
+ m_fDroppingTime 6
+ m_fDroppingSize 0.045
+ m_fBeakVoice 28
+ m_aVoices {
+  "SOUND_CALL_1:0999553344898633332588632222169984333320"
+  "SOUND_CALL_2:5998654332301059966343221010000006997544332101000699753332300000210499653342200110"
+  "SOUND_CALL_3:4995322338994223327995334432898521322200068951222100000000002440"
+  "SOUND_CALL_4:399953243221110048974222210"
+  "SOUND_CALL_5:0049965333599644363314896433342048985324320006996322320"
+  "SOUND_CALL_6:899886530"
+  "SOUND_CALL_7:79998766220"
+  "SOUND_CALL_8:6999876530"
+  "SOUND_CALL_9:79998765210"
+  "SOUND_CALL_10:599997765210"
+  "SOUND_CALL_11:48999865540"
+ }
+ m_sWings "SOUND_WINGS_MEDIUM"
+ m_fWingsReach 12
+ m_iNests 3
+ m_iNestsPerHouse 1
+ m_fNestRadius 120
+ m_aNestModels {
+  "{6B2ED470BFF1A1C1}Prefabs/Animals/Birds/GZ_Nest_Crow.et"
+ }
+ m_eNestMode 2
+ m_fNestApart 8.0
+ m_fNestSitHeight 0.125
+ m_fNestReturnShare 0.5
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2FD3A01594FA3F}Particles/Animals/Feathers/GZ_Feathers_Crow_Burst.ptc"
+ m_sTrailFeathers "{6B2F31BD3BC852F9}Particles/Animals/Feathers/GZ_Feathers_Crow_Trail.ptc"
+}

@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.8 0.8 0.8 1
+ Cull none
+ MetalnessScale 0
+ BCRMap "{6B6AAD3BEC5A390D}Assets/Animals/Birds/Data/GZ_Bird_Swallow_Sit_Body_BCR.edds"
+ NMOMap "{6B015CAA923CFBE4}Assets/Animals/Birds/Data/GZ_Bird_Swallow_Sit_Body_NMO.edds"
+}

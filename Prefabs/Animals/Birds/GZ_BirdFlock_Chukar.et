@@ -1,0 +1,75 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6AEC009DB52AEBDF}Prefabs/Animals/Birds/GZ_Bird_Chukar.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6AEDACDA6A40C846}Sounds/Animals/Birds/GZ_Bird_Chukar.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sCall "SOUND_CALL"
+ m_sLandModel "{6BD82616FF8D6346}Assets/Animals/Birds/Models/GZ_Bird_Chukar_Land.xob"
+ m_sSitModel "{6BA85D8B53084809}Assets/Animals/Birds/Models/GZ_Bird_Chukar_Sit.xob"
+ m_fToe 0.054
+ m_vKnee 0.068 -0.009 0
+ m_vHeel 0.03 -0.008 0
+ m_fHeadBob 0.8
+ m_iCount 9
+ m_eStyle 3
+ m_fCruise 13
+ m_fRoam 70
+ m_fMinHeight 2.5
+ m_fMaxHeight 6
+ m_fMaxTurn 9
+ m_fGlideShare 0.35
+ m_fSpacing 2
+ m_fCohesion 0.5
+ m_fAlignment 1.3
+ m_fAirTime 5
+ m_fGroundTime 595
+ m_fFeedRadius 0
+ m_fLandRadius 5
+ m_fWalkSpeed 0.35
+ m_fGroundRoam 9
+ m_fPeck 0.5
+ m_fBeatPace 1.7
+ m_fRunRadius 9
+ m_fShotRadius 80
+ m_fPerchGap 0.45
+ m_fWireShare 0
+ m_fCallPause 40
+ m_vWingShape 1 1 1
+ m_vTailShape 1 1 1
+ m_fHeadSize 1
+ m_eHabits 2432
+ m_fDroppingTime 8
+ m_fDroppingSize 0.03
+ m_fBeakVoice 14
+ m_aVoices {
+  "SOUND_CALL_1:0000000000000000000000000000200000440000036000007700000870000097000009960000002740"
+  "SOUND_CALL_2:020025400000000046435894000000000058268991000000000049956995000000000000476567850"
+  "SOUND_CALL_3:000000020000025000265000363004850005950004950004983000696000199600007940"
+  "SOUND_CALL_4:2100000007500000089400000982000007940"
+  "SOUND_CALL_5:0000000000020000230000014200025500166003880049900499104890"
+  "SOUND_CALL_6:0000000001000000540000048600000397000000993000004970000004960"
+ }
+ m_sWings "SOUND_WINGS_MEDIUM"
+ m_fWingsReach 12
+ m_fRise 0.25
+ m_fNeckIn 0.18
+ m_iNests 3
+ m_iNestsPerHouse 1
+ m_fNestRadius 55
+ m_aNestModels {
+  "{6B2EF55CF5386D37}Prefabs/Animals/Birds/GZ_Nest_Chukar.et"
+ }
+ m_eNestMode 4
+ m_fNestApart 5.0
+ m_fNestSitHeight 0.022
+ m_fNestReturnShare 0.35
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2FCE99AA87DD9F}Particles/Animals/Feathers/GZ_Feathers_Chukar_Burst.ptc"
+ m_sTrailFeathers "{6B2FC183FC57DD1F}Particles/Animals/Feathers/GZ_Feathers_Chukar_Trail.ptc"
+}

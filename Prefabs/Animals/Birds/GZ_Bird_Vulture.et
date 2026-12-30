@@ -1,0 +1,9 @@
+GenericEntity : "{F28B593A67F8D1B9}Prefabs/Animals/Birds/Larus_argentatus/Larus_argentatus.et" {
+ ID "5A6EC7748EEC2FFE"
+ components {
+  MeshObject "{5A6EC774505C38BF}" {
+   Object "{6BD8F91A7405DDA3}Assets/Animals/Birds/Models/GZ_Bird_Vulture.xob"
+  }
+ }
+ scale 1.76
+}

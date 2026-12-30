@@ -1,0 +1,8 @@
+MatPBRBasic {
+ Color 1 1 1 1
+ Cull none
+ MetalnessScale 0
+ RoughnessScale 1
+ BCRMap "{6B1E7550CDF2464B}Assets/Animals/Birds/Bone/GZ_Bone_Sheep_BCR.edds"
+ NMOMap "{6B1E2DD14AE9D0B1}Assets/Animals/Birds/Bone/GZ_Bone_Sheep_NMO.edds"
+}

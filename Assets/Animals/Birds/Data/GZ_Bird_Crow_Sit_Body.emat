@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Cull none
+ MetalnessScale 0
+ DielectricReflectance 0.015
+ BCRMap "{6BEB33240000EF17}Assets/Animals/Birds/Data/GZ_Bird_Crow_Sit_Body_BCR.edds"
+ NMOMap "{6B83F525B184E33D}Assets/Animals/Birds/Data/GZ_Bird_Crow_Sit_Body_NMO.edds"
+}

@@ -1,0 +1,497 @@
+AudioClass {
+ signals {
+  SignalClass {
+   id 26637
+   name "Signal Reverb"
+   tl 288 48
+   res "{4E5CACFE83939948}Sounds/_SharedData/Signals/Reverb/Reverb_Exterior.sig"
+   inputsport {
+    1
+   }
+   outputsport {
+    2
+   }
+   inputvalues {
+    0
+   }
+   inputvaluesmin {
+    0
+   }
+   inputvaluesmax {
+    1
+   }
+   path "{4E5CACFE83939948}Sounds/_SharedData/Signals/Reverb/Reverb_Exterior.sig"
+  }
+ } sounds {
+  SoundClass {
+   id 8201
+   name "SOUND_WINGS_SMALL"
+   version 5
+   tl -10.909 80
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 20498
+       port 65
+      }
+     }
+    }
+   }
+   outState 7179
+   outStatePort 181255
+  }
+  SoundClass {
+   id 9225
+   name "SOUND_WINGS_MEDIUM"
+   version 5
+   tl -10.909 270
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 21522
+       port 65
+      }
+     }
+    }
+   }
+   outState 7179
+   outStatePort 181255
+  }
+  SoundClass {
+   id 10249
+   name "SOUND_WINGS_LARGE"
+   version 5
+   tl -10.909 460
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 22546
+       port 65
+      }
+     }
+    }
+   }
+   outState 7179
+   outStatePort 181255
+  }
+ }
+ mixers {
+  MixerClass {
+   id 7179
+   name "OutputState"
+   version 4
+   tl 294.421 232.907
+   res "{B764D803219C775E}Sounds/FinalMix.afm"
+   ins {
+    ConnectionsClass connections {
+     id 152583
+    }
+    ConnectionsClass connections {
+     id 181255
+     links {
+      ConnectionClass connection {
+       id 8201
+       port 65
+      }
+      ConnectionClass connection {
+       id 9225
+       port 65
+      }
+      ConnectionClass connection {
+       id 10249
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 197639
+     links {
+      ConnectionClass connection {
+       id 3101
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    8945664 0
+   }
+   path "{B764D803219C775E}Sounds/FinalMix.afm"
+   inputs {
+    "WPN_Handling" "WPN_Shots" "WPN_Explosions" "WNP_BulletHits" "CHAR" "ENV_AMB_2D" "VEH_Animations" "Impacts" "Dialog" "Music" "ENV_Doors" "VEH_Engine" "VEH_Tires" "VON" "SFX" "SFX_Reverb" "VON_Reverb" "Dialog_Reverb" "Impacts_EXT" "ENV_AMB_3D" "WPN_SonicCracks" "CHAR_Gear" "PA" "SFX_Reverb_Exterior" "UI" "ENV_AMB_3D_Reverb_Exterior" "SFX_Direct" "SFX_Reverb_Small" "SFX_Reverb_Medium" "SFX_Reverb_Large" "WPN_Shots_Player" "Dialog_Reverb_Small" "Dialog_Reverb_Medium" "Dialog_Reverb_Large"
+   }
+  }
+ } shaders {
+  ShaderClass {
+   id 20498
+   name "Shader Wings Small"
+   version 5
+   tl -242.19 80
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 2076
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 40979
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 2
+     links {
+      ConnectionClass connection {
+       id 21525
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 30724
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+  ShaderClass {
+   id 21522
+   name "Shader Wings Medium"
+   version 5
+   tl -242.19 270
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 2076
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 42003
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 2
+     links {
+      ConnectionClass connection {
+       id 21525
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 31748
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+  ShaderClass {
+   id 22546
+   name "Shader Wings Large"
+   version 5
+   tl -242.19 460
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 2076
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 43027
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 2
+     links {
+      ConnectionClass connection {
+       id 21525
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 32772
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+ }
+ amplitudes {
+  AmplitudeClass {
+   id 40979
+   name "Amplitude Wings Small"
+   version 5
+   tl -473.19 10
+   curve "1/r"
+   innerRange 0.5
+   outerRange 9
+   slopeFactor 4
+  }
+  AmplitudeClass {
+   id 42003
+   name "Amplitude Wings Medium"
+   version 5
+   tl -473.19 200
+   curve "1/r"
+   innerRange 0.8
+   outerRange 12
+   slopeFactor 4
+  }
+  AmplitudeClass {
+   id 43027
+   name "Amplitude Wings Large"
+   version 5
+   tl -473.19 390
+   curve "1/r"
+   innerRange 1.5
+   outerRange 32
+   slopeFactor 5
+  }
+ }
+ frequency {
+  FrequencyClass : "{CA912C59A9267045}Sounds/_SharedData/Configs/Frequency/_SharedData/Frequency_Base.conf" {
+   id 21525
+   version 5
+   tl -240 0
+   parent "{CA912C59A9267045}Sounds/_SharedData/Configs/Frequency/_SharedData/Frequency_Base.conf"
+  }
+ } banks_local {
+  BankLocalClass {
+   id 30724
+   name "Wings Small"
+   version 7
+   tl -473.19 80
+   Volume -30
+   "Volume variance" 2
+   "Pitch variance" 2
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{6B25D4731A7488E5}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B5F74A687C1DDB0}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BF7A6CCE79F5CDB}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_03.wav"
+     Index 2
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B5B34628F7F8038}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_04.wav"
+     Index 3
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B3DA6FBDEB5A9B8}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_05.wav"
+     Index 4
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BA112EF7CD05EB1}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_06.wav"
+     Index 5
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B2658EC2FA1D7E8}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_07.wav"
+     Index 6
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BB06A143D459691}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_08.wav"
+     Index 7
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B64D90398EC4D37}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_09.wav"
+     Index 8
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B796D9D19CB1052}Sounds/Animals/Birds/Samples/GZ_Bird_WingSmall_10.wav"
+     Index 9
+    }
+   }
+  }
+  BankLocalClass {
+   id 31748
+   name "Wings Medium"
+   version 7
+   tl -473.19 270
+   Volume -25
+   "Volume variance" 2
+   "Pitch variance" 2
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{6BCF80430C71B834}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B20D69C727F06D2}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BEFEFAC93D1ACB6}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_03.wav"
+     Index 2
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BCFE2E0408E0EDC}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_04.wav"
+     Index 3
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B9306638B83CB90}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_05.wav"
+     Index 4
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BA6D9D5FA063ABB}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_06.wav"
+     Index 5
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BC292AED08016D6}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_07.wav"
+     Index 6
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BFED2BA134E080B}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_08.wav"
+     Index 7
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BA5167C2967D6C6}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_09.wav"
+     Index 8
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B68A515E9C3198A}Sounds/Animals/Birds/Samples/GZ_Bird_WingMedium_10.wav"
+     Index 9
+    }
+   }
+  }
+  BankLocalClass {
+   id 32772
+   name "Wings Large"
+   version 7
+   tl -473.19 460
+   Volume -17
+   "Volume variance" 2
+   "Pitch variance" 2
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{6B1033836E22A2AE}Sounds/Animals/Birds/Samples/GZ_Bird_WingLarge_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B81C96EA2244E45}Sounds/Animals/Birds/Samples/GZ_Bird_WingLarge_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B0E56C5ECD8CA66}Sounds/Animals/Birds/Samples/GZ_Bird_WingLarge_03.wav"
+     Index 2
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B5A97792B8C159E}Sounds/Animals/Birds/Samples/GZ_Bird_WingLarge_04.wav"
+     Index 3
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B39BC9BAC04FED8}Sounds/Animals/Birds/Samples/GZ_Bird_WingLarge_05.wav"
+     Index 4
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6BD04CF612E91C17}Sounds/Animals/Birds/Samples/GZ_Bird_WingLarge_06.wav"
+     Index 5
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B84397FC4C3DDBD}Sounds/Animals/Birds/Samples/GZ_Bird_WingLarge_07.wav"
+     Index 6
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6B8F7525F26B5AF9}Sounds/Animals/Birds/Samples/GZ_Bird_WingLarge_08.wav"
+     Index 7
+    }
+   }
+  }
+ }
+ spatialities {
+  SpatialityClass {
+   id 2076
+   name "Spatiality"
+   version 5
+   tl -240 -160
+   spatialFactor 1
+  }
+ } auxOuts {
+  AuxOutClass {
+   id 3101
+   name "AuxOut Reverb EXT"
+   version 5
+   tl 289.81 131.907
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 10249
+       port 5
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 26637
+       port 2
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   OSPort 197639
+  }
+ } version 1
+ sourcesLimit 10
+}

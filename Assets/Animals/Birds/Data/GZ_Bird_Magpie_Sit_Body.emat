@@ -1,0 +1,8 @@
+MatPBRBasic {
+ Color 0.9 0.9 0.9 1
+ Cull none
+ MetalnessScale 0
+ DielectricReflectance 0.015
+ BCRMap "{6BE818653B7666A7}Assets/Animals/Birds/Data/GZ_Bird_Magpie_Sit_Body_BCR.edds"
+ NMOMap "{6B1E41496E69F341}Assets/Animals/Birds/Data/GZ_Bird_Magpie_Sit_Body_NMO.edds"
+}

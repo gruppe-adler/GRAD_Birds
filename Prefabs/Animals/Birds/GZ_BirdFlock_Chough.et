@@ -1,0 +1,72 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6A4363DCBCB3C750}Prefabs/Animals/Birds/GZ_Bird_Chough.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6A80A07F07398331}Sounds/Animals/Birds/GZ_Bird_Chough.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sCall "SOUND_CALL"
+ m_sLandModel "{6BDF3DA7A2747E5D}Assets/Animals/Birds/Models/GZ_Bird_Chough_Land.xob"
+ m_sSitModel "{6B62DF4FC6868BE0}Assets/Animals/Birds/Models/GZ_Bird_Chough_Sit.xob"
+ m_fToe 0.045
+ m_vKnee 0.048 -0.02 0
+ m_vHeel 0.034 -0.012 0
+ m_fHeadBob 0.5
+ m_fWaddle 1.2
+ m_iCount 16
+ m_fCruise 13
+ m_fRoam 110
+ m_fMinHeight 18
+ m_fMaxHeight 75
+ m_fMaxTurn 14
+ m_fGlideShare 0.4
+ m_fSpacing 2.6
+ m_fCohesion 0.35
+ m_fAlignment 0.7
+ m_fRestless 4.5
+ m_fAirTime 70
+ m_fGroundTime 35
+ m_fFeedRadius 30
+ m_fLandRadius 8
+ m_eGait 3
+ m_fWalkSpeed 0.35
+ m_fGroundRoam 5
+ m_fPeck 0.6
+ m_vWingShape 1 1 1
+ m_fBeatPace 0.8
+ m_fPerchGap 0.4
+ m_fRunRadius 16
+ m_fShowDistance 700
+ m_fCallPause 10
+ m_fWireShare 0
+ m_eHabits 2308
+ m_fDroppingTime 6
+ m_fDroppingSize 0.035
+ m_fBeakVoice 24
+ m_aVoices {
+  "SOUND_CALL_1:997760"
+  "SOUND_CALL_2:9967653210"
+  "SOUND_CALL_3:9985896310"
+  "SOUND_CALL_4:89840"
+  "SOUND_CALL_5:99754110"
+ }
+ m_sWings "SOUND_WINGS_MEDIUM"
+ m_fWingsReach 12
+ m_iNests 6
+ m_iNestsPerHouse 2
+ m_fNestRadius 140
+ m_aNestModels {
+  "{6B2EA4C7AE50ECB9}Prefabs/Animals/Birds/GZ_Nest_Chough.et"
+ }
+ m_eNestMode 3
+ m_fNestApart 3.0
+ m_fNestSitHeight 0.105
+ m_fNestReturnShare 0.45
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2F57B8D1C28C6C}Particles/Animals/Feathers/GZ_Feathers_Chough_Burst.ptc"
+ m_sTrailFeathers "{6B2F0EBBDD5AD0B6}Particles/Animals/Feathers/GZ_Feathers_Chough_Trail.ptc"
+}

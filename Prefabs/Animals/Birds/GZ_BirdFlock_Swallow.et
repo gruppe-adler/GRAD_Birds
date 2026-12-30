@@ -1,0 +1,78 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6ABBB0A1A3D0D061}Prefabs/Animals/Birds/GZ_Bird_Swallow.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6ADC4D983E794E16}Sounds/Animals/Birds/GZ_Bird_Swallow.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sCall "SOUND_CALL"
+ m_sLandModel "{6BA5D7F2005741BC}Assets/Animals/Birds/Models/GZ_Bird_Swallow_Land.xob"
+ m_sSitModel "{6BCDBAA85D3901A5}Assets/Animals/Birds/Models/GZ_Bird_Swallow_Sit.xob"
+ m_fToe 0.034
+ m_vKnee 0.023 -0.017 0
+ m_vHeel 0.006 -0.006 0
+ m_fHeadBob 0
+ m_iCount 16
+ m_fCruise 11
+ m_fRoam 45
+ m_fMinHeight 2.5
+ m_fMaxHeight 14
+ m_fMaxTurn 20
+ m_fGlideShare 0.45
+ m_fSpacing 2.2
+ m_fCohesion 0.12
+ m_fAlignment 0.1
+ m_fRestless 6
+ m_fAirTime 55
+ m_fGroundTime 45
+ m_fFeedRadius 10
+ m_fWireShare 1
+ m_fPerchGap 0.16
+ m_iNests 6
+ m_iNestsPerHouse 2
+ m_fNestRadius 90
+ m_aNestModels {
+  "{6B1E3331B8327668}Prefabs/Animals/Birds/GZ_SwallowNest_A.et"
+  "{6B1E792B140FAF8F}Prefabs/Animals/Birds/GZ_SwallowNest_B.et"
+ }
+ m_eNestMode 0
+ m_fNestApart 1.6
+ m_fNestSitHeight 0
+ m_fNestReturnShare 0.28
+ m_bNestHover 1
+ m_eGait 0
+ m_fPeck 0
+ m_fGroundRoam 0
+ m_fBeatPace 1.1
+ m_fRunRadius 6
+ m_fShowDistance 260
+ m_fCallPause 14
+ m_sSong "SOUND_SONG"
+ m_vWingShape 1 1 1
+ m_vTailShape 1 1 1
+ m_fHeadSize 1
+ m_eHabits 96
+ m_fDroppingTime 5
+ m_fDroppingSize 0.015
+ m_fBeakVoice 18
+ m_aVoices {
+  "SOUND_CALL_1:58869964320"
+  "SOUND_CALL_2:57956964320"
+  "SOUND_CALL_3:29986783310"
+  "SOUND_CALL_4:36399498420"
+  "SOUND_CALL_5:3765986763995110"
+  "SOUND_CALL_6:3858933620"
+  "SOUND_SONG_1:00000000000000002003200031000012000005302830000005500993795199300000305610000000310530"
+  "SOUND_SONG_2:0000000000000000001000011000020010000000032010510398497099943952000301674683395139521682010100016326610"
+  "SOUND_SONG_3:00000000000000000000000011004400011000007479420547939779630044594119579347100120308924719920"
+  "SOUND_SONG_4:000000000000000000002030000000001250000340003319930089389548400224720000000000004500210"
+ }
+ m_sWings "SOUND_WINGS_SMALL"
+ m_fWingsReach 9
+ m_sBurstFeathers "{6B2F7C18BB4E90A1}Particles/Animals/Feathers/GZ_Feathers_Swallow_Burst.ptc"
+ m_sTrailFeathers "{6B2F0D0603983583}Particles/Animals/Feathers/GZ_Feathers_Swallow_Trail.ptc"
+}

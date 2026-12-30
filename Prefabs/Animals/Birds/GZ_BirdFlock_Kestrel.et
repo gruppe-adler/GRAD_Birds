@@ -1,0 +1,75 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6A7499EDECA0C6B6}Prefabs/Animals/Birds/GZ_Bird_Kestrel.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6A41C38EE42121ED}Sounds/Animals/Birds/GZ_Bird_Kestrel.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sCall "SOUND_CALL"
+ m_sOtherBird "{6ABDAE050B41D45D}Prefabs/Animals/Birds/GZ_Bird_KestrelMale.et"
+ m_sOtherLandModel "{6B770364ED3F3BE9}Assets/Animals/Birds/Models/GZ_Bird_KestrelMale_Land.xob"
+ m_sOtherSitModel "{6B959F57EA286A13}Assets/Animals/Birds/Models/GZ_Bird_KestrelMale_Sit.xob"
+ m_sLandModel "{6B7152B534CC73B9}Assets/Animals/Birds/Models/GZ_Bird_Kestrel_Land.xob"
+ m_sSitModel "{6B96FF93454CB056}Assets/Animals/Birds/Models/GZ_Bird_Kestrel_Sit.xob"
+ m_fFootAhead 0.043
+ m_fToe 0.042
+ m_vKnee 0.055 -0.018 0
+ m_vHeel 0.021 -0.012 0
+ m_fHeadBob 0
+ m_iCount 1
+ m_eStyle 2
+ m_bOwnRhythm 1
+ m_fCruise 11
+ m_fRoam 80
+ m_fMinHeight 12
+ m_fMaxHeight 25
+ m_fAirTime 30
+ m_fGroundTime 50
+ m_fFeedRadius 30
+ m_fWireShare 0.3
+ m_fPoleShare 0.6
+ m_fPerchRadius 160
+ m_eGait 0
+ m_fPeck 0
+ m_fGroundRoam 0
+ m_vWingShape 1 1 1
+ m_vTailShape 1 1 1
+ m_fBeatPace 1.2
+ m_fRunRadius 20
+ m_fShowDistance 500
+ m_fCallPause 50
+ m_eHabits 8
+ m_fDroppingTime 7
+ m_fDroppingSize 0.05
+ m_eDropping 0
+ m_fBeakVoice 24
+ m_aVoices {
+  "SOUND_CALL_1:4500440065076072071080391490291591790980"
+  "SOUND_CALL_2:040340362382493298088099079258704950"
+  "SOUND_CALL_3:01000450078007502720580049700990"
+  "SOUND_CALL_4:0000020000530265068038906990487059304930"
+  "SOUND_CALL_5:04404507366787849887783890888999398991988910"
+ }
+ m_fRise 0.2
+ m_sWings "SOUND_WINGS_MEDIUM"
+ m_fWingsReach 12
+ m_iNests 1
+ m_iNestsPerHouse 1
+ m_fNestRadius 130
+ m_aNestModels {
+  "{6B2EEB302002061C}Prefabs/Animals/Birds/GZ_Nest_Kestrel.et"
+ }
+ m_eNestMode 3
+ m_fNestApart 15.0
+ m_fNestSitHeight 0.025
+ m_fNestReturnShare 0.55
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2F9BD23242CA74}Particles/Animals/Feathers/GZ_Feathers_Kestrel_Burst.ptc"
+ m_sTrailFeathers "{6B2F10E25270E2F4}Particles/Animals/Feathers/GZ_Feathers_Kestrel_Trail.ptc"
+ m_sOtherBurstFeathers "{6B2F9EF8ED51A350}Particles/Animals/Feathers/GZ_Feathers_KestrelMale_Burst.ptc"
+ m_sOtherTrailFeathers "{6B2F57D17664B6F9}Particles/Animals/Feathers/GZ_Feathers_KestrelMale_Trail.ptc"
+}

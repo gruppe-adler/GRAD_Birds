@@ -1,0 +1,8 @@
+MatPBRBasic {
+ Color 0.96 0.94 0.90 1
+ Cull none
+ MetalnessScale 0
+ RoughnessScale 1
+ BCRMap "{6B2EC0BFF58AAC8A}Assets/Animals/Birds/Nests/Data/GZ_NestTex_RockyScrape_BCR.edds"
+ NMOMap "{6B2EFFDB0C4B63CD}Assets/Animals/Birds/Nests/Data/GZ_NestTex_RockyScrape_NMO.edds"
+}

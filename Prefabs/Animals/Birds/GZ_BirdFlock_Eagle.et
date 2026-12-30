@@ -1,0 +1,81 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6A114BF5BF78A6FE}Prefabs/Animals/Birds/GZ_Bird_Eagle.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6A695F68497DF774}Sounds/Animals/Birds/GZ_Bird_Eagle.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sCall "SOUND_CALL"
+ m_sLandModel "{6B92F48820761063}Assets/Animals/Birds/Models/GZ_Bird_Eagle_Land.xob"
+ m_sSitModel "{6BEE98A5C20BAFAD}Assets/Animals/Birds/Models/GZ_Bird_Eagle_Sit.xob"
+ m_fFootAhead 0.125
+ m_fToe 0.082
+ m_vKnee 0.14 -0.026 0
+ m_vHeel 0.032 -0.016 0
+ m_fWaddle 1.8
+ m_fHeadBob 0
+ m_fWalkSpeed 0.4
+ m_iCount 1
+ m_eStyle 1
+ m_fCruise 13
+ m_fRoam 220
+ m_fMinHeight 45
+ m_fMaxHeight 120
+ m_fMaxTurn 5
+ m_fGlideShare 0.6
+ m_fAirTime 420
+ m_fGroundTime 150
+ m_fFeedRadius 60
+ m_fPoleShare 0.6
+ m_fPerchRadius 220
+ m_fGroundRoam 0
+ m_fPeck 0
+ m_vWingShape 1 1 1
+ m_vTailShape 1 1 1
+ m_fHeadSize 1
+ m_fBeatPace 0.8
+ m_fShowDistance 1100
+ m_fCallPause 70
+ m_fWireShare 0
+ m_eHabits 8
+ m_fCarrionRadius 600
+ m_fCarrionDelay 150
+ m_fCarrionTime 120
+ m_iCarrionRank 5
+ m_fReach 0.3
+ m_fPerchGap 0.8
+ m_fRunRadius 45
+ m_fShotRadius 200
+ m_fVehicleRadius 60
+ m_fDroppingTime 8
+ m_fDroppingSize 0.11
+ m_eDropping 0
+ m_fBeakVoice 16
+ m_aVoices {
+  "SOUND_CALL_1:278986410"
+  "SOUND_CALL_2:3799999756876410"
+  "SOUND_CALL_3:36799630"
+  "SOUND_CALL_4:2899774430"
+  "SOUND_CALL_5:0597530000000000000009999421000000000000000489943120"
+ }
+ m_sWings "SOUND_WINGS_LARGE"
+ m_fWingsReach 32
+ m_fRise 0.3
+ m_iNests 1
+ m_iNestsPerHouse 1
+ m_fNestRadius 200
+ m_aNestModels {
+  "{6B2E7FA06D45289A}Prefabs/Animals/Birds/GZ_Nest_Eagle.et"
+ }
+ m_eNestMode 3
+ m_fNestApart 25.0
+ m_fNestSitHeight 0.48
+ m_fNestReturnShare 0.7
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2F251E90415D9C}Particles/Animals/Feathers/GZ_Feathers_Eagle_Burst.ptc"
+ m_sTrailFeathers "{6B2FD5CC573F867E}Particles/Animals/Feathers/GZ_Feathers_Eagle_Trail.ptc"
+}

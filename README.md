@@ -1,0 +1,66 @@
+# GRAD Birds
+
+![GRAD Birds — 13 Species](Docs/birds/avatars/GRAD_Birds_Avatars_PR.png)
+
+**GRAD Birds** is a standalone ambient avifauna addon for **Arma Reforger** (depends only on base-game `ArmaReforger`). It replaces fixed-curve ambient birds with 13 species of custom-modeled, animated, and voiced birds featuring natural flocking, perching, nesting, carrion feeding, ballistics/hit reactions, and full Game Master support on any terrain.
+
+---
+
+## Species Roster (13 Species)
+
+| Prefab (`GZ_BirdFlock_*`) | Species | Scientific Name | Behavior & Habitat | Nesting |
+|---|---|---|---|---|
+| `Pigeon` | Rock Pigeon | *Columba livia* | Cohesive village flocks, rooftops, powerlines, courtyards | Sparse twig ledge platform |
+| `Dove` | Laughing Dove | *Spilopelia senegalensis* | Independent pairs/groups, courtship climbs & glides, wires | Shallow twig ledge saucer |
+| `Sparrow` | Tree Sparrow | *Passer montanus* | Chattering hopping troops, wire rows, dust baths | Domed grass nest under eaves |
+| `Swallow` | Barn Swallow | *Hirundo rustica* | Wire perches, fast low skimming flights, mobbing | Mud half-cup under eaves |
+| `Crow` | Carrion Crow | *Corvus corone* | Patrols poles/fields, sentry watch, raptor mobbing, carrion | Deep stick cup in trees/poles |
+| `Magpie` | Eurasian Magpie | *Pica pica* | Territorial hopping pairs, long tail, mobbing, carrion | Domed thorny stick nest |
+| `Roller` | European Roller | *Coracias garrulus* | Wire perches, beetle sallies, acrobatic rolling displays | Wall/bank cavity rim |
+| `Kestrel` | Common Kestrel | *Falco tinnunculus* | Dimorphic male/female, wind-hovering hunts, prey stoops | Bare gravel cliff/ledge scrape |
+| `Chough` | Red-billed Chough | *Pyrrhocorax pyrrhocorax* | Acrobatic cliff flocks, wing-folded plunges, sentry watch | Wool-lined cliff stick cup |
+| `Chukar` | Chukar Partridge | *Alectoris chukar* | Ground-running coveys, dust baths, explosive low flush | Sheltered stony ground scrape |
+| `Vulture` | Griffon Vulture | *Gyps fulvus* | High thermal soaring, descends in hierarchy to carrion | Wide whitewashed cliff platform |
+| `Eagle` | Golden Eagle | *Aquila chrysaetos* | Solitary ridge soaring, dives on prey species, carrion | Massive multi-year cliff eyrie |
+| `BeardedVulture` | Bearded Vulture | *Gypaetus barbatus* | Slope contour soaring, carries and drops sheep bones | Wool-and-bone cliff eyrie |
+
+---
+
+## Capabilities
+
+- **Natural Flight & Ground Simulation**
+  - Neighbour-based boid steering, thermal soaring, hovering, rolling dives, prey stoops, raptor mobbing, dust baths, and sentry watch.
+  - Automatic perching on powerlines (`GZ_BirdWires`), poles, rooftops, ledges, and terrain — with biomechanically driven walking/hopping (`GZ_BirdLegs`), articulated toe gripping (`GZ_BirdGrip`), smooth wing-folding (`GZ_BirdFolds`), and head/tail/wingtip air response (`GZ_BirdPose`).
+  - Dynamic carrion hierarchy (`GZ_BirdCarrion`): crows, magpies, vultures, and eagles discover fallen players/AI outdoors, circle overhead, land in rank order, and feed.
+- **Procedural Nests & Homing**
+  - 13 species-accurate multi-material PBR nest prefabs placed automatically on eaves, ledges, trees/poles, cliff crags, or ground scrapes (`GZ_BirdNests`) with zero manual placement required.
+  - Birds claim persistent home nests and return to roost or hover-visit between flights.
+- **Game Master & World Editor Integration**
+  - 13 editable Game Master modules under **Systems** (`PrefabsEditable/Animals/Birds/E_GZ_BirdFlock_*.et`) with head-only species portrait tiles, 3D world/map icons, hover tooltips, and custom double-click properties dialog.
+  - Live-editable attributes (replicated in multiplayer): **Bird Count**, **Roam Radius**, **Home Nests**, **Nest Return Tendency**, **Flee Distance**, **Call Interval**, **Flight Style**, and **Independent Rhythm**.
+- **Audio & Ballistics**
+  - Species-specific calls and songs with audio-driven animated beaks (`GZ_BirdBeak`), plus state- and distance-gated wingbeat, takeoff, and landing audio — quiet at distance, audible up close (~9–12 m) or when startled, with heavy close-pass feather rattling for vultures and eagles.
+  - Gunshot, explosion, vehicle, and rotor hit detection (`GZ_BirdHits`): grazing bumps trigger panicked flight with feather trails; kills leave falling bodies; direct high-energy bursts scatter wind-drifted feathers. Player hits and explosions relay cleanly across multiplayer clients within 700 m.
+  - Perch and flight droppings decals (`GZ_BirdDroppings`, capped and auto-cleaned).
+- **Performance & Multiplayer Design**
+  - Purely client-side bird simulation with zero dedicated-server flight CPU overhead; shared flock fly/sit rhythm and goals stay aligned across clients from server time + seed without position streaming.
+  - Distance-based spawn/despawn per species (220 m for sparrows up to 1,200 m for vultures) and frustum-aware update throttling.
+
+---
+
+## Quick Usage
+
+1. **Add Dependency:** Add `GRAD_Birds` (`6B311554E0050E15`) to your scenario or terrain `addon.gproj`.
+2. **Place Flocks:**
+   - **World Editor:** Drag any `Prefabs/Animals/Birds/GZ_BirdFlock_<Species>.et` onto the terrain (its position defines the flock's home territory).
+   - **Game Master:** Open the **Systems** browser, place any `Bird: <Species>` module, and double-click it to tune count, roam radius, nesting, and flight behavior live.
+3. **Optional — Disable Vanilla Flocks:** Set `MaxActiveAnimals 0` on `AIBirdManagerComponent` inside `SCR_AIWorld` to replace default engine birds completely.
+4. **Test Worlds:** Open `worlds/bird_species_tests.ent` (all 13 species showcased around a test powerline) or `worlds/bird_tests.ent` on Arland.
+
+---
+
+## Documentation & Licensing
+
+- **Technical Architecture & Asset Pipeline:** [Docs/birds/README.md](Docs/birds/README.md) · [Docs/birds/Nests_Research.md](Docs/birds/Nests_Research.md)
+- **Species Avatars & PR Assets:** [Docs/birds/avatars/](Docs/birds/avatars/)
+- **Third-Party Credits & Licenses:** [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md)

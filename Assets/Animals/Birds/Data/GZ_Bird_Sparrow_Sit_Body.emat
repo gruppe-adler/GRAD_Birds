@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.74 0.74 0.74 1
+ Cull none
+ MetalnessScale 0
+ BCRMap "{6BC2FC3720C2CC6E}Assets/Animals/Birds/Data/GZ_Bird_Sparrow_Sit_Body_BCR.edds"
+ NMOMap "{6BFA7E3F776212CD}Assets/Animals/Birds/Data/GZ_Bird_Sparrow_Sit_Body_NMO.edds"
+}

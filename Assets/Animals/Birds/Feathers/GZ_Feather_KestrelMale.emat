@@ -1,0 +1,9 @@
+MatPBRBasic {
+ Color 1 1 1 1
+ Cull none
+ AlphaTest 0.4
+ MetalnessScale 0
+ RoughnessScale 1
+ BCRMap "{6B2F57D2E4C862BD}Assets/Animals/Birds/Feathers/GZ_Feather_KestrelMale_BCR.edds"
+ OpacityMap "{6B2FFECE985DD164}Assets/Animals/Birds/Feathers/GZ_Feather_KestrelMale_A.edds"
+}

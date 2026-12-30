@@ -1,0 +1,71 @@
+GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" {
+ ID "6A95924F511D9861"
+ m_sBird "{6A70BDAFD37A2EB9}Prefabs/Animals/Birds/GZ_Bird_Vulture.et"
+ components {
+  SoundComponent "{6A67812536370921}" {
+   Filenames {
+    "{6A3D09B300E9CF9D}Sounds/Animals/Birds/GZ_Bird_Vulture.acp"
+    "{6B23C23C5F08B0A0}Sounds/Animals/Birds/GZ_Bird_Wings.acp"
+   }
+  }
+ }
+ m_sLandModel "{6B6FB6C7A199717A}Assets/Animals/Birds/Models/GZ_Bird_Vulture_Land.xob"
+ m_sSitModel "{6B1C47C39DDD1DAA}Assets/Animals/Birds/Models/GZ_Bird_Vulture_Sit.xob"
+ m_fFootAhead 0.125
+ m_fToe 0.095
+ m_vKnee 0.136 -0.024 0
+ m_vHeel 0.051 -0.014 0
+ m_fWaddle 1.6
+ m_fHeadBob 0
+ m_fWalkSpeed 0.45
+ m_iCount 5
+ m_eStyle 1
+ m_fCruise 12
+ m_fRoam 260
+ m_fMinHeight 70
+ m_fMaxHeight 170
+ m_fMaxTurn 4
+ m_fGlideShare 0.6
+ m_fSpacing 14
+ m_fAirTime 600
+ m_fGroundTime 0
+ m_vWingShape 1 1 1
+ m_vTailShape 1 1 1
+ m_fHeadSize 1
+ m_fBeatPace 0.75
+ m_fShowDistance 1200
+ m_fWireShare 0
+ m_fCallPause 0
+ m_sCall ""
+ m_sFeast "SOUND_FEAST"
+ m_fCarrionRadius 900
+ m_fCarrionDelay 60
+ m_fCarrionTime 200
+ m_iCarrionRank 4
+ m_fReach 0.3
+ m_fPerchGap 0.8
+ m_fRunRadius 35
+ m_fShotRadius 200
+ m_fVehicleRadius 60
+ m_fDroppingTime 8
+ m_fDroppingSize 0.14
+ m_eDropping 0
+ m_aVoices {
+ }
+ m_sWings "SOUND_WINGS_LARGE"
+ m_fWingsReach 32
+ m_fRise 0.35
+ m_iNests 3
+ m_iNestsPerHouse 1
+ m_fNestRadius 200
+ m_aNestModels {
+  "{6B2ED298057C4952}Prefabs/Animals/Birds/GZ_Nest_Vulture.et"
+ }
+ m_eNestMode 3
+ m_fNestApart 12.0
+ m_fNestSitHeight 0.155
+ m_fNestReturnShare 0.65
+ m_bNestHover 0
+ m_sBurstFeathers "{6B2FA074F0ECC68A}Particles/Animals/Feathers/GZ_Feathers_Vulture_Burst.ptc"
+ m_sTrailFeathers "{6B2FAA680595587F}Particles/Animals/Feathers/GZ_Feathers_Vulture_Trail.ptc"
+}

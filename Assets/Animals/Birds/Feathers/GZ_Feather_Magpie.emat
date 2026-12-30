@@ -1,0 +1,9 @@
+MatPBRBasic {
+ Color 1 1 1 1
+ Cull none
+ AlphaTest 0.4
+ MetalnessScale 0
+ RoughnessScale 1
+ BCRMap "{6B2F09562756450A}Assets/Animals/Birds/Feathers/GZ_Feather_Magpie_BCR.edds"
+ OpacityMap "{6B2F5AFAE4CFC33D}Assets/Animals/Birds/Feathers/GZ_Feather_Magpie_A.edds"
+}

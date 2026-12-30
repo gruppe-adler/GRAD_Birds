@@ -1,0 +1,9 @@
+MatPBRBasic {
+ Color 1 1 1 1
+ Cull none
+ AlphaTest 0.4
+ MetalnessScale 0
+ RoughnessScale 1
+ BCRMap "{6B2F0E38F8363ACF}Assets/Animals/Birds/Feathers/GZ_Feather_Sparrow_BCR.edds"
+ OpacityMap "{6B2F1582C10AB44E}Assets/Animals/Birds/Feathers/GZ_Feather_Sparrow_A.edds"
+}

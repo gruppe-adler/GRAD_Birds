@@ -1,0 +1,8 @@
+GenericEntity {
+ ID "6B2E97A981877658"
+ components {
+  MeshObject "{6B2EFB0A3F0F719C}" {
+   Object "{6B2ECCEACBF3D25B}Assets/Animals/Birds/Nests/GZ_Nest_Chough.xob"
+  }
+ }
+}

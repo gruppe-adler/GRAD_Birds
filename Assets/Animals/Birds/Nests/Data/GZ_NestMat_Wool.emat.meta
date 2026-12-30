@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6B2E5DFACE86AE94}Assets/Animals/Birds/Nests/Data/GZ_NestMat_Wool.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

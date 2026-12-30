@@ -1,0 +1,33 @@
+EffectDef {
+ Emitters {
+  EmitterDef Dust {
+   ConeAngle 70 0 70
+   MaxNum 4
+   BirthRate 40
+   Material "{E89D2056287ADE0F}Particles/_Materials/Gas/Dirt_Footstep_Cloud_N_01.emat"
+   SizeMultiplier 0.045
+   SizeRND 0.5
+   RandomRotDir 1
+   RandomAngle 1
+   Velocity 0.12
+   VelocityRND 0.7
+   AirResistance 2.5
+   AirResistanceRND 0.3
+   GravityMultiply 0.03
+   RandomFrame 1
+   Lifetime 0.7
+   LifetimeRND 0.5
+   Color {
+    0 1 0.88 0.68 1 0.98 0.86 0.66
+   }
+   Alpha {
+    0 0.4 0.4 0.22 1 0
+   }
+   Size {
+    0 0.3 1 1
+   }
+   EmittingTime 0.1
+   Repeat 0
+  }
+ }
+}

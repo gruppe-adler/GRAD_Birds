@@ -1,0 +1,31 @@
+GZ_BirdFlock : "{6A9E4AA0D2937966}Prefabs/Animals/Birds/GZ_BirdFlock_Magpie.et" {
+ ID "6A95924F511D9861"
+ components {
+  SCR_EditableSystemComponent "{6B30D0FAD67BDEDF}" {
+   m_EntityType SYSTEM
+   m_UIInfo SCR_EditableEntityUIInfo "{6B30F94FB81F4964}" {
+    Name "Bird: Eurasian Magpie"
+    Description "Territorial pair of long-tailed magpies hopping across orchards and walls. Builds large domed thorny stick nests in trees."
+    Icon "{6B30310C72F575D1}UI/Textures/Editor/EditableEntities/Systems/GZ_EditableEntity_Birds.edds"
+    m_Image "{6B30CC4A05FF6096}UI/Textures/EditorPreviews/Birds/GZ_BirdFlock_Magpie.edds"
+    m_aAuthoredLabels {
+     ENTITYTYPE_SYSTEM CONTENT_MODDED
+    }
+    m_EntityBudgetCost {
+     SCR_EntityBudgetValue "{6B305AEFD52F45E6}" {
+      m_BudgetType SYSTEMS
+      m_Value 1
+     }
+    }
+    m_bFullBackgroundAssetCard 1
+   }
+   m_bAutoRegister ALWAYS
+   m_bStatic 0
+   m_Flags 65
+  }
+  RplComponent "{6B30AEA1558874FD}" {
+  }
+  Hierarchy "{6B30C92A06C340C9}" {
+  }
+ }
+}

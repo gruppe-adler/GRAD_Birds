@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6BAA05DD6EA326D3}Assets/Animals/Birds/Data/GZ_Bird_Roller_Sit_Body.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

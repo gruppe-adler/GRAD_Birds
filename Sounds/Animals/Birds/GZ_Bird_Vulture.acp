@@ -1,0 +1,677 @@
+AudioClass {
+ signals {
+  SignalClass {
+   id 13325
+   name "Signal Trigger "
+   tl -10.909 -61.136
+   res "{81C78B96FEF700CC}Sounds/Animals/Pigeon/Animals_Pigeon.sig"
+   inputsport {
+    2 3 18 22
+   }
+   outputsport {
+    12 25
+   }
+   inputvalues {
+    0.574 12781.493 0 0
+   }
+   inputvaluesmin {
+    0 0 0 0
+   }
+   inputvaluesmax {
+    1 21680 1 1
+   }
+   path "{81C78B96FEF700CC}Sounds/Animals/Pigeon/Animals_Pigeon.sig"
+  }
+  SignalClass {
+   id 26637
+   name "Signal Reverb"
+   tl 288 48
+   res "{4E5CACFE83939948}Sounds/_SharedData/Signals/Reverb/Reverb_Exterior.sig"
+   inputsport {
+    1
+   }
+   outputsport {
+    2
+   }
+   inputvalues {
+    0
+   }
+   inputvaluesmin {
+    0
+   }
+   inputvaluesmax {
+    1
+   }
+   path "{4E5CACFE83939948}Sounds/_SharedData/Signals/Reverb/Reverb_Exterior.sig"
+  }
+ }
+ sounds {
+  SoundClass {
+   id 8201
+   name "SOUND_CALL"
+   version 5
+   tl -10.909 83.907
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 12306
+       port 65
+      }
+     }
+    }
+   }
+   priority 40
+   outState 7179
+   outStatePort 181255
+  }
+  SoundClass {
+   id 30729
+   name "SOUND_FEAST"
+   version 5
+   tl -10.909 973.907
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 31762
+       port 65
+      }
+     }
+    }
+   }
+   priority 40
+   outState 7179
+   outStatePort 181255
+  }
+  SoundClass {
+   id 16393
+   name "SOUND_FLOCK_LAND"
+   version 5
+   tl -10.909 558.298
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 15378
+       port 65
+      }
+     }
+    }
+   }
+   outState 7179
+   outStatePort 181255
+  }
+  SoundClass {
+   id 20489
+   name "SOUND_FLOCK_TAKEOFF"
+   version 5
+   tl -10.909 368.71
+   ins {
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 19474
+       port 65
+      }
+     }
+    }
+   }
+   outState 7179
+   outStatePort 181255
+  }
+ }
+ generators {
+  GeneratorClass {
+   id 24581
+   name "Silence"
+   version 5
+   tl -671.838 630.785
+   function Silence
+   time 3000
+   volume 0.562
+   volume_dB -5
+  }
+ }
+ mixers {
+  MixerClass {
+   id 7179
+   name "OutputState"
+   version 4
+   tl 294.421 232.907
+   res "{B764D803219C775E}Sounds/FinalMix.afm"
+   ins {
+    ConnectionsClass connections {
+     id 152583
+    }
+    ConnectionsClass connections {
+     id 181255
+     links {
+      ConnectionClass connection {
+       id 8201
+       port 65
+      }
+      ConnectionClass connection {
+       id 30729
+       port 65
+      }
+      ConnectionClass connection {
+       id 20489
+       port 65
+      }
+      ConnectionClass connection {
+       id 16393
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 197639
+     links {
+      ConnectionClass connection {
+       id 3101
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    8945664 0
+   }
+   path "{B764D803219C775E}Sounds/FinalMix.afm"
+   inputs {
+    "WPN_Handling" "WPN_Shots" "WPN_Explosions" "WNP_BulletHits" "CHAR" "ENV_AMB_2D" "VEH_Animations" "Impacts" "Dialog" "Music" "ENV_Doors" "VEH_Engine" "VEH_Tires" "VON" "SFX" "SFX_Reverb" "VON_Reverb" "Dialog_Reverb" "Impacts_EXT" "ENV_AMB_3D" "WPN_SonicCracks" "CHAR_Gear" "PA" "SFX_Reverb_Exterior" "UI" "ENV_AMB_3D_Reverb_Exterior" "SFX_Direct" "SFX_Reverb_Small" "SFX_Reverb_Medium" "SFX_Reverb_Large" "WPN_Shots_Player" "Dialog_Reverb_Small" "Dialog_Reverb_Medium" "Dialog_Reverb_Large"
+   }
+  }
+ }
+ constants {
+  ConstantClass {
+   id 25612
+   name "Constant Silence"
+   version 5
+   tl -857.143 527.179
+   "Constant values" {
+    IOPConstantsValueClass SILENCE {
+     Key "SILENCE"
+     Value 3000
+     Port 1
+    }
+   }
+  }
+ }
+ shaders {
+  ShaderClass {
+   id 12306
+   name "Shader Call"
+   version 5
+   tl -242.19 85.407
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 2076
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 5139
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 2
+     links {
+      ConnectionClass connection {
+       id 21525
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 1028
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+  ShaderClass {
+   id 31762
+   name "Shader feast"
+   version 5
+   tl -242.19 975.407
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 2076
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 5139
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 2
+     links {
+      ConnectionClass connection {
+       id 21525
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 32772
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+  ShaderClass {
+   id 15378
+   name "Shader Land"
+   version 5
+   tl -242.19 559.409
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 2076
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 6163
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 2
+     links {
+      ConnectionClass connection {
+       id 21525
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 23576
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+  ShaderClass {
+   id 19474
+   name "Shader Take Off"
+   version 5
+   tl -242.19 368.424
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 2076
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 6163
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 2
+     links {
+      ConnectionClass connection {
+       id 21525
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 64
+     links {
+      ConnectionClass connection {
+       id 17412
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    7 0
+   }
+  }
+ }
+ amplitudes {
+  AmplitudeClass : "{2D5607FF1ED3F5D3}Sounds/_SharedData/Configs/Amplitude/_SharedData/Amplitude_-35LUFS_to_-30LUFS.conf" {
+   id 5139
+   version 5
+   tl -240 -80
+   ctl 0 -21
+   parent "{2D5607FF1ED3F5D3}Sounds/_SharedData/Configs/Amplitude/_SharedData/Amplitude_-35LUFS_to_-30LUFS.conf"
+  }
+  AmplitudeClass {
+   id 6163
+   name "Amplitude Wings"
+   version 5
+   tl -473.19 280
+   curve "1/r"
+   innerRange 2
+   outerRange 36
+   slopeFactor 5
+  }
+ }
+ frequency {
+  FrequencyClass : "{CA912C59A9267045}Sounds/_SharedData/Configs/Frequency/_SharedData/Frequency_Base.conf" {
+   id 21525
+   version 5
+   tl -240 0
+   parent "{CA912C59A9267045}Sounds/_SharedData/Configs/Frequency/_SharedData/Frequency_Base.conf"
+  }
+ }
+ playlist {
+  PlaylistClass {
+   id 23576
+   name "Playlist Land"
+   version 5
+   tl -465.626 560.937
+   ins {
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 22532
+       port 65
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 2
+     links {
+      ConnectionClass connection {
+       id 24581
+       port 65
+      }
+     }
+    }
+   }
+   pi {
+    6 0
+   }
+  }
+ }
+ banks_local {
+  BankLocalClass {
+   id 1028
+   name "Call"
+   version 7
+   tl -473.19 88.074
+   Volume -8
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{6AB2896838C4A980}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6AD490366BDB0C76}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A2909A397564CE1}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_03.wav"
+     Index 2
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6AA65CE2CC0BD5AE}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_04.wav"
+     Index 3
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A6060213D1BFC4D}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_05.wav"
+     Index 4
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A4C805037EA5A69}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_06.wav"
+     Index 5
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A6DA013D317AF2B}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_07.wav"
+     Index 6
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A598856E2E7A3B8}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_08.wav"
+     Index 7
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6AE3FB95CF14687D}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_09.wav"
+     Index 8
+    }
+   }
+  }
+  BankLocalClass {
+   id 32772
+   name "feast"
+   version 7
+   tl -473.19 978.074
+   Volume -8
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{6AB2896838C4A980}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6AD490366BDB0C76}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A2909A397564CE1}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_03.wav"
+     Index 2
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6AA65CE2CC0BD5AE}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_04.wav"
+     Index 3
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A6060213D1BFC4D}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_05.wav"
+     Index 4
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A4C805037EA5A69}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_06.wav"
+     Index 5
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A6DA013D317AF2B}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_07.wav"
+     Index 6
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A598856E2E7A3B8}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_08.wav"
+     Index 7
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6AE3FB95CF14687D}Sounds/Animals/Birds/Samples/GZ_Bird_Vulture_Feed_09.wav"
+     Index 8
+    }
+   }
+  }
+  BankLocalClass {
+   id 17412
+   name "BirdTakeOff"
+   version 7
+   tl -473.19 367.853
+   Volume -12
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{6AF0BFD84FCAF08E}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6AB10740C35033A2}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A2E5192693B3CAA}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_03.wav"
+     Index 2
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A678C72EE8B089A}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_04.wav"
+     Index 3
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A53449CD171274C}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_05.wav"
+     Index 4
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A4F9762D2BC5B82}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_06.wav"
+     Index 5
+    }
+   }
+  }
+  BankLocalClass {
+   id 22532
+   name "BirdLand"
+   version 7
+   tl -673.786 525.778
+   ins {
+    ConnectionsClass connections {
+     id 5
+     links {
+      ConnectionClass connection {
+       id 25612
+       port 1
+      }
+     }
+    }
+   }
+   pi {
+    32 0
+   }
+   Volume -16
+   Samples {
+    AudioBankSampleClass Sample {
+     Filename "{6AF0BFD84FCAF08E}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_01.wav"
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6AB10740C35033A2}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_02.wav"
+     Index 1
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A2E5192693B3CAA}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_03.wav"
+     Index 2
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A678C72EE8B089A}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_04.wav"
+     Index 3
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A53449CD171274C}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_05.wav"
+     Index 4
+    }
+    AudioBankSampleClass Sample {
+     Filename "{6A4F9762D2BC5B82}Sounds/Animals/Birds/Samples/GZ_Bird_BigWings_06.wav"
+     Index 5
+    }
+   }
+  }
+ }
+ spatialities {
+  SpatialityClass {
+   id 2076
+   name "Spatiality"
+   version 5
+   tl -240 -160
+   spatialFactor 1
+  }
+ }
+ auxOuts {
+  AuxOutClass {
+   id 3101
+   name "AuxOut Reverb EXT"
+   version 5
+   tl 289.81 131.907
+   ins {
+    ConnectionsClass connections {
+     id 0
+     links {
+      ConnectionClass connection {
+       id 8201
+       port 5
+      }
+      ConnectionClass connection {
+       id 30729
+       port 5
+      }
+      ConnectionClass connection {
+       id 20489
+       port 5
+      }
+      ConnectionClass connection {
+       id 16393
+       port 5
+      }
+     }
+    }
+    ConnectionsClass connections {
+     id 1
+     links {
+      ConnectionClass connection {
+       id 26637
+       port 2
+      }
+     }
+    }
+   }
+   pi {
+    3 0
+   }
+   OSPort 197639
+  }
+ }
+ version 1
+ sourcesLimit 3
+}

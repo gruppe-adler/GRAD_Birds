@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6B2FF7D91E1406CD}Assets/Animals/Birds/Feathers/GZ_Feather_Vulture.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

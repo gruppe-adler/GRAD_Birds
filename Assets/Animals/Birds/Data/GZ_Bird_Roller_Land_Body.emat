@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.75 0.75 0.75 1
+ Cull none
+ MetalnessScale 0
+ BCRMap "{6BAEAEB5BED91946}Assets/Animals/Birds/Data/GZ_Bird_Roller_Land_Body_BCR.edds"
+ NMOMap "{6B92C328A8B579BC}Assets/Animals/Birds/Data/GZ_Bird_Roller_Land_Body_NMO.edds"
+}

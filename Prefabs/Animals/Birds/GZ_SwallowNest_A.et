@@ -1,0 +1,8 @@
+GenericEntity {
+ ID "6B1E907F3D3E37FC"
+ components {
+  MeshObject "{6B1E55781BA84306}" {
+   Object "{6B1E08F71A80C747}Assets/Animals/Birds/Nests/GZ_SwallowNest_A.xob"
+  }
+ }
+}

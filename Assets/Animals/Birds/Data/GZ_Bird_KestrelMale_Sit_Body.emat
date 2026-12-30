@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.72 0.72 0.72 1
+ Cull none
+ MetalnessScale 0
+ BCRMap "{6B3AB7BADB98AFB5}Assets/Animals/Birds/Data/GZ_Bird_KestrelMale_Sit_Body_BCR.edds"
+ NMOMap "{6BCC1B86312F15AC}Assets/Animals/Birds/Data/GZ_Bird_KestrelMale_Sit_Body_NMO.edds"
+}

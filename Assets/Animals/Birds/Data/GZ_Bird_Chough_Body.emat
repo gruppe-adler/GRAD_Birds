@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Cull none
+ MetalnessScale 0
+ DielectricReflectance 0.015
+ BCRMap "{6BE184D19AF95E71}Assets/Animals/Birds/Data/GZ_Bird_Chough_Body_BCR.edds"
+ NMOMap "{6B721B9EDB15BE0E}Assets/Animals/Birds/Data/GZ_Bird_Chough_Body_NMO.edds"
+}

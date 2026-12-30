@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6B2FA3A61DD61D17}Prefabs/Animals/Birds/Feathers/GZ_Feather_BeardedVulture_A.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,17 @@
+# Workbench's local resource database
+*.rdb
+
+# Python / Blender leftovers (regenerable)
+__pycache__/
+*.pyc
+*.blend1
+*.blend2
+
+# Workbench text model files (regenerable from .fbx on import)
+*.txo
+
+# Local generator scratch outputs
+Docs/birds/**/_work/
+
+# Texture sources stay local (over 1 GB); the built .edds are committed
+Assets/**/*.tif

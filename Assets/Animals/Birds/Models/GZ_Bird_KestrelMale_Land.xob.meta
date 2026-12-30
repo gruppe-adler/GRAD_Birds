@@ -1,0 +1,47 @@
+MetaFileClass {
+ Name "{6B770364ED3F3BE9}Assets/Animals/Birds/Models/GZ_Bird_KestrelMale_Land.xob"
+ Configurations {
+  FBXResourceClass PC {
+   ExportSkinning 1
+   MaterialAssigns {
+    MaterialAssignClass "{6BAB3D84D9B39144}" {
+     SourceMaterial "GZ_Bird_KestrelMale_Land"
+     AssignedMaterial "{6BE096E5FB708043}Assets/Animals/Birds/Data/GZ_Bird_KestrelMale_Land_Body.emat"
+    }
+    MaterialAssignClass "{6BDE576ACEA32C1D}" {
+     SourceMaterial "GZ_Bird_KestrelMale"
+     AssignedMaterial "{6B7D74CE281D3C46}Assets/Animals/Birds/Data/GZ_Bird_KestrelMale_Body.emat"
+    }
+   }
+   MeshParams {
+    MeshParam GZ_Bird_KestrelMale_Land {
+    }
+   }
+   Common TXOCommonClass "{6BFE0CD8D0558592}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{6B441FC0500289B1}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6BDFFA99D12BFEA5}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6BB675337A366691}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{6BFFAD3C84E2CE69}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{6B46C070C5BCF9DD}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.6 0.6 0.6 1
+ Cull none
+ MetalnessScale 0
+ BCRMap "{6B6A36553C88E0D6}Assets/Animals/Birds/Data/GZ_Bird_Dove_Land_Body_BCR.edds"
+ NMOMap "{6B8F3ABFF9EF4FFE}Assets/Animals/Birds/Data/GZ_Bird_Dove_Land_Body_NMO.edds"
+}

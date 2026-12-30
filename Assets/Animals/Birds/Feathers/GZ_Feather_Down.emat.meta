@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6B2F0278DC1EC46F}Assets/Animals/Birds/Feathers/GZ_Feather_Down.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,84 @@
+modded class GZ_BirdNests
+{
+	ref array<IEntity> m_aHit = {};
+	override protected bool Hit(BaseWorld world, vector from, vector to, out vector pos, out vector normal)
+	{
+		bool hit = super.Hit(world, from, to, pos, normal);
+		if (hit && m_Trace.TraceEnt && !m_aHit.Contains(m_Trace.TraceEnt))
+			m_aHit.Insert(m_Trace.TraceEnt);
+		return hit;
+	}
+	void LabSeed(int s) { m_Rnd.SetSeed(s); }
+}
+class GZ_NestListClass : GenericEntityClass {}
+//! Every place for a nest that the search finds, for all houses of the map, with the models around it
+class GZ_NestList : GenericEntity
+{
+	ref array<IEntity> m_aAll = {};
+	ref GZ_BirdNests m_Nests = new GZ_BirdNests();
+	ref map<string, int> m_mHouses = new map<string, int>();
+	ref map<string, ref array<vector>> m_mSpots = new map<string, ref array<vector>>();
+	ref FileHandle m_File;
+	float m_fT;
+	int m_iAt;
+	bool m_bEnd;
+	void GZ_NestList(IEntitySource src, IEntity parent) { SetEventMask(EntityEvent.INIT | EntityEvent.POSTFRAME); SetFlags(EntityFlags.ACTIVE, false); }
+	bool Add(IEntity e) { if (GZ_BirdNests.IsHouse(e)) m_aAll.Insert(e); return true; }
+	string V(vector v) { return v[0].ToString(-1, 4) + " " + v[1].ToString(-1, 4) + " " + v[2].ToString(-1, 4); }
+	override protected void EOnPostFrame(IEntity owner, float timeSlice)
+	{
+		if (m_bEnd) return;
+		m_fT += timeSlice;
+		if (m_fT < 3) return;
+		if (!m_File)
+		{
+			m_File = FileIO.OpenFile("$profile:nestlist.txt", FileMode.WRITE);
+			GetWorld().QueryEntitiesByAABB("0 -500 0", "20000 3000 20000", Add, null, EQueryEntitiesFlags.STATIC);
+			Print("[LAB] houses " + m_aAll.Count());
+		}
+		int until = System.GetTickCount() + 60;
+		while (m_iAt < m_aAll.Count() && System.GetTickCount() < until)
+		{
+			IEntity e = m_aAll[m_iAt];
+			m_iAt++;
+			string key = "";
+			if (e.GetPrefabData()) key = e.GetPrefabData().GetPrefabName();
+			if (key == "" && e.GetVObject()) key = e.GetVObject().GetResourceName();
+			int n = 0;
+			m_mHouses.Find(key, n);
+			m_mHouses.Set(key, n + 1);
+			if (n >= 3) continue;
+			m_Nests.LabSeed(17 + n * 131);
+			array<vector> have = m_mSpots.Get(key);
+			if (!have) { have = {}; m_mSpots.Set(key, have); }
+			for (int i = 0; i < 900 && have.Count() < 60; i++)
+			{
+				m_Nests.m_aHit.Clear();
+				GZ_NestSpot s = m_Nests.Try(GetWorld(), e);
+				if (!s) continue;
+				vector at = e.CoordToLocal(s.m_vPos);
+				bool old = false;
+				foreach (vector h : have) { if (vector.Distance(h, at) < 0.3) old = true; }
+				if (old) continue;
+				have.Insert(at);
+				string l = "S;" + key + ";" + V(at) + ";" + V(e.VectorToLocal(s.m_vOut)) + ";" + s.m_bCorner + ";" + V(e.VectorToLocal(s.m_vFree)) + ";" + V(s.m_vPos) + ";" + V(s.m_vOut) + ";" + e.GetScale();
+				if (!m_Nests.m_aHit.Contains(e)) m_Nests.m_aHit.Insert(e);
+				foreach (IEntity x : m_Nests.m_aHit)
+				{
+					if (!x || !x.GetVObject()) continue;
+					vector m[4];
+					x.GetWorldTransform(m);
+					l += ";" + x.GetVObject().GetResourceName() + "|" + V(m[0]) + "|" + V(m[1]) + "|" + V(m[2]) + "|" + V(m[3]);
+				}
+				m_File.WriteLine(l);
+			}
+		}
+		if (m_iAt >= m_aAll.Count())
+		{
+			foreach (string k, int c : m_mHouses) m_File.WriteLine("H;" + k + ";" + c);
+			m_File.Close();
+			m_bEnd = true;
+			Print("[LAB] done");
+		}
+	}
+}
