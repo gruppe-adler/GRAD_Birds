@@ -6,6 +6,16 @@
 
 ---
 
+## Screenshots
+
+| | |
+|:---:|:---:|
+| ![Bearded vulture above the Bamiyan valley](Docs/screenshots/bearded_vulture.jpg)<br>*Bearded vulture above the Bamiyan valley* | ![Flock of red-billed choughs](Docs/screenshots/chough_flock.jpg)<br>*Flock of red-billed choughs* |
+| ![Tree sparrows on a power line](Docs/screenshots/sparrows_powerline.jpg)<br>*Tree sparrows on a power line* | ![Barn swallow under a roof](Docs/screenshots/barn_swallow.jpg)<br>*Barn swallow under a roof* |
+| ![Griffon vulture over a base](Docs/screenshots/griffon_vulture.jpg)<br>*Griffon vulture over a base* | ![Crows and magpies gather around a fallen soldier](Docs/screenshots/crows_magpies_carrion.jpg)<br>*Crows and magpies gather around a fallen soldier* |
+
+---
+
 ## Species Roster (13 Species)
 
 | Prefab (`GZ_BirdFlock_*`) | Species | Scientific Name | Behavior & Habitat | Nesting |
