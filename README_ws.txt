@@ -1,4 +1,4 @@
-13 species of custom-modeled, animated, and voiced birds featuring natural flocking, perching, nesting, carrion feeding, ballistics/hit reactions, and Game Master support on any terrain.
+13 species of afghan birds featuring natural flocking, perching, nesting, carrion feeding, ballistics/hit reactions, and Game Master support on any terrain.
 
 ----
 
@@ -7,24 +7,24 @@ Questions: Gruppe Adler Discord: https://discord.gg/ZDqp45q
 
 Features
 
-- **Natural Flight & Ground Simulation**
-  - Neighbour-based boid steering, thermal soaring, hovering, rolling dives, prey stoops, raptor mobbing, dust baths, and sentry watch.
-  - Automatic perching on powerlines (`GZ_BirdWires`), poles, rooftops, ledges, and terrain — with biomechanically driven walking/hopping (`GZ_BirdLegs`), articulated toe gripping (`GZ_BirdGrip`), smooth wing-folding (`GZ_BirdFolds`), and head/tail/wingtip air response (`GZ_BirdPose`).
-  - Dynamic carrion hierarchy (`GZ_BirdCarrion`): crows, magpies, vultures, and eagles discover fallen players/AI outdoors, circle overhead, land in rank order, and feed.
+- **Natural Behaviour**
+  - Birds have characteristic flight and ground walk behaviour modelled after their real life counterparts
+  - This includes e.g. crows fighting off raptors, sparrows taking sand baths and more
+  - Powerline sitting is currently experimental and needs a custom terrain, we hope to roll this out to all powerlines later
 - **Procedural Nests & Homing**
-  - 13 species-accurate multi-material PBR nest prefabs placed automatically on eaves, ledges, trees/poles, cliff crags, or ground scrapes (`GZ_BirdNests`) with zero manual placement required.
-  - Birds claim persistent home nests and return to roost or hover-visit between flights.
+  - Nests spawn automatically where appropriate
 - **Game Master & World Editor Integration**
-  - 13 editable Game Master modules under **Systems** (`PrefabsEditable/Animals/Birds/E_GZ_BirdFlock_*.et`) with head-only species portrait tiles, 3D world/map icons, hover tooltips, and custom double-click properties dialog.
-  - Live-editable attributes (replicated in multiplayer): **Bird Count**, **Roam Radius**, **Home Nests**, **Nest Return Tendency**, **Flee Distance**, **Call Interval**, **Flight Style**, and **Independent Rhythm**.
+  - Game Master can only control spawn points and parameters like Count, Roaming Radius and other Behaviour Settings
 - **Audio & Ballistics**
-  - Species-specific calls and songs with audio-driven animated beaks (`GZ_BirdBeak`), plus state- and distance-gated wingbeat, takeoff, and landing audio — quiet at distance, audible up close (~9–12 m) or when startled, with heavy close-pass feather rattling for vultures and eagles.
-  - Gunshot, explosion, vehicle, and rotor hit detection (`GZ_BirdHits`): grazing bumps trigger panicked flight with feather trails; kills leave falling bodies; direct high-energy bursts scatter wind-drifted feathers. A player's hits are decided on their own machine and passed on by the server.
-  - Perch and flight droppings decals (`GZ_BirdDroppings`, capped and auto-cleaned).
+  - Species-specific calls and songs
+  - Gunshot, explosion, vehicle, and rotor hit detection
+  - Perch and flight droppings decals
 - **Performance & Multiplayer Design**
-  - The server decides: waypoints, frights, take-offs, landing places, special flights, steps on the ground, calls and hits. Players' machines only steer, animate and play sounds, so everybody sees the same birds do the same things. Positions are not streamed, only decisions.
+  - The server decides: waypoints, take-offs, landing and other events. Players' machines interpolate in between, so everybody sees roughly the same thing happening.
   - The server simulates a flock only while a player is near it, without models on a dedicated server.
-  - Distance-based spawn/despawn per species (220 m for sparrows up to 1,200 m for vultures) and frustum-aware update throttling.
+  - Distance-based spawn/despawn per species (220 m for sparrows up to 1,200 m for vultures)
+  - Player's hits are decided on their own machine and passed on by the server.
+  - Decals are auto-cleaned and capped
 
 
 Credits
