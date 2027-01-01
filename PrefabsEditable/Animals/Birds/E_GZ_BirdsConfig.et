@@ -1,0 +1,31 @@
+GZ_BirdsConfig : "{6B30D5110C1E6B03}Prefabs/Animals/Birds/GZ_BirdsConfig.et" {
+ ID "6B30D5110C1E6C01"
+ components {
+  SCR_EditableSystemComponent "{6B30D5110C1E6C02}" {
+   m_EntityType SYSTEM
+   m_UIInfo SCR_EditableEntityUIInfo "{6B30D5110C1E6C03}" {
+    Name "Birds Config"
+    Description "The settings of the whole addon in one place: Trace Flight Paths draws a line behind every bird, red where its way went through an object, and Populate Terrain fills the map with flocks. Place it once and double-click it."
+    Icon "{6B30310C72F575D1}UI/Textures/Editor/EditableEntities/Systems/GZ_EditableEntity_Birds.edds"
+    m_aAuthoredLabels {
+     ENTITYTYPE_SYSTEM CONTENT_MODDED
+    }
+    m_EntityBudgetCost {
+     SCR_EntityBudgetValue "{6B30D5110C1E6C04}" {
+      m_BudgetType SYSTEMS
+      m_Value 1
+     }
+    }
+   }
+   m_bAutoRegister ALWAYS
+   m_bStatic 0
+   m_Flags 65
+  }
+  RplComponent "{6B3343E06F24480E}" {
+  }
+  Hierarchy "{6B30D5110C1E6C05}" {
+  }
+ }
+ coords 0 0 0
+ m_bShowInGame 1
+}

@@ -19,6 +19,24 @@ class GZ_BirdEditorAttributeHelper
 }
 
 //------------------------------------------------------------------------------------------------
+//! Helper to resolve GZ_BirdsConfig from an edited Game Master item
+class GZ_BirdsConfigEditorAttributeHelper
+{
+	static GZ_BirdsConfig GetConfig(Managed item)
+	{
+		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.Cast(item);
+		if (!editable)
+			return null;
+
+		IEntity owner = editable.GetOwner();
+		if (!owner)
+			return null;
+
+		return GZ_BirdsConfig.Cast(owner);
+	}
+}
+
+//------------------------------------------------------------------------------------------------
 [BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
 class GZ_BirdCountEditorAttribute : SCR_BaseValueListEditorAttribute
 {
@@ -235,17 +253,605 @@ class GZ_BirdOwnRhythmEditorAttribute : SCR_BaseEditorAttribute
 }
 
 //------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdMarkSpotsEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdFlock flock = GZ_BirdEditorAttributeHelper.GetFlock(item);
+		if (!flock)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool(flock.GetMarkSpots());
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdFlock flock = GZ_BirdEditorAttributeHelper.GetFlock(item);
+		if (!flock)
+			return;
+
+		flock.SetMarkSpots(var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdLogEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdFlock flock = GZ_BirdEditorAttributeHelper.GetFlock(item);
+		if (!flock)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool(flock.GetLog());
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdFlock flock = GZ_BirdEditorAttributeHelper.GetFlock(item);
+		if (!flock)
+			return;
+
+		flock.SetLog(var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdPopulateEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool(config.GetPopulate());
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return;
+
+		config.SetPopulate(var.GetBool());
+	}
+
+	override void UpdateInterlinkedVariables(SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, bool isInit = false)
+	{
+		if (isInit)
+		{
+			manager.SetAttributeAsSubAttribute(GZ_BirdPopulateCountEditorAttribute);
+			manager.SetAttributeAsSubAttribute(GZ_BirdPopulateMixEditorAttribute);
+		}
+
+		manager.SetAttributeEnabled(GZ_BirdPopulateCountEditorAttribute, var && var.GetBool());
+		manager.SetAttributeEnabled(GZ_BirdPopulateMixEditorAttribute, var && var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdPopulateCountEditorAttribute : SCR_BaseValueListEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateFloat(config.GetPopulateCount());
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return;
+
+		config.SetPopulateCount(Math.Round(var.GetFloat()));
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdPopulateMixEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateInt(config.GetPopulateMix());
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return;
+
+		config.SetPopulateMix(var.GetInt());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdTracePathsEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool(config.GetTracePaths());
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return;
+
+		config.SetTracePaths(var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdTraceLifeEditorAttribute : SCR_BaseValueListEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateFloat(config.GetTraceLife());
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdsConfig config = GZ_BirdsConfigEditorAttributeHelper.GetConfig(item);
+		if (!config)
+			return;
+
+		config.SetTraceLife(Math.Round(var.GetFloat()));
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+//! Helper to resolve GZ_BirdCuriosity from an edited Game Master item
+class GZ_BirdCurioEditorAttributeHelper
+{
+	static GZ_BirdCuriosity GetCurio(Managed item)
+	{
+		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.Cast(item);
+		if (!editable)
+			return null;
+
+		IEntity owner = editable.GetOwner();
+		if (!owner)
+			return null;
+
+		return GZ_BirdCuriosity.Cast(owner);
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+//! One species of the curiosity marker's checkmark list: this kind comes and looks
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesSparrowEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.SPARROW) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.SPARROW, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesSwallowEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.SWALLOW) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.SWALLOW, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesPigeonEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.PIGEON) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.PIGEON, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesDoveEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.DOVE) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.DOVE, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesMagpieEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.MAGPIE) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.MAGPIE, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesRollerEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.ROLLER) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.ROLLER, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesCrowEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.CROW) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.CROW, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesChukarEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.CHUKAR) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.CHUKAR, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesKestrelEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.KESTREL) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.KESTREL, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesChoughEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.CHOUGH) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.CHOUGH, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesEagleEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.EAGLE) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.EAGLE, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesVultureEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.VULTURE) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.VULTURE, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdSpeciesBeardedVultureEditorAttribute : SCR_BaseEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool((marker.GetSpeciesMask() & GZ_EBirdSpecies.BEARDED_VULTURE) != 0);
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetSpeciesBit(GZ_EBirdSpecies.BEARDED_VULTURE, var.GetBool());
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+//! How the birds check the curiosity marker out: in flight, landed, or both
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class GZ_BirdCurioModeEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
+{
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateInt(marker.GetMode());
+	}
+
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		if (!var)
+			return;
+
+		GZ_BirdCuriosity marker = GZ_BirdCurioEditorAttributeHelper.GetCurio(item);
+		if (!marker)
+			return;
+
+		marker.SetMode(var.GetInt());
+	}
+}
+
 //! Appends bird flock double-click attributes cleanly without modifying base Edit.conf or EditorModeEdit.et
 modded class SCR_AttributesManagerEditorComponentClass
 {
 	protected static const ResourceName GZ_BIRD_ATTRIBUTES_CONFIG = "{6B305512F39DA2B0}Configs/Editor/AttributeLists/GZ_Birds_Attributes.conf";
+	protected static const ResourceName GZ_BIRD_CURIOSITY_ATTRIBUTES_CONFIG = "{6B30D5110C1E4A03}Configs/Editor/AttributeLists/GZ_Birds_Curiosity_Attributes.conf";
+	protected static const ResourceName GZ_BIRD_CONFIG_ATTRIBUTES_CONFIG = "{6B30D5110C1E6A03}Configs/Editor/AttributeLists/GZ_Birds_Config_Attributes.conf";
 
 	void SCR_AttributesManagerEditorComponentClass(IEntityComponentSource componentSource, IEntitySource parentSource, IEntitySource prefabSource)
 	{
 		if (!m_AttributeLists || m_AttributeLists.IsEmpty())
 			return;
 
-		Resource res = Resource.Load(GZ_BIRD_ATTRIBUTES_CONFIG);
+		GZ_AppendAttributeList(GZ_BIRD_ATTRIBUTES_CONFIG);
+		GZ_AppendAttributeList(GZ_BIRD_CURIOSITY_ATTRIBUTES_CONFIG);
+		GZ_AppendAttributeList(GZ_BIRD_CONFIG_ATTRIBUTES_CONFIG);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void GZ_AppendAttributeList(ResourceName config)
+	{
+		Resource res = Resource.Load(config);
 		if (!res || !res.IsValid())
 			return;
 

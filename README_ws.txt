@@ -1,5 +1,6 @@
 13 species of afghan birds featuring natural flocking, perching, nesting, carrion feeding, ballistics/hit reactions, and Game Master support on any terrain.
 
+
 ----
 
 
@@ -10,11 +11,14 @@ Features
 - **Natural Behaviour**
   - Birds have characteristic flight and ground walk behaviour modelled after their real life counterparts
   - This includes e.g. crows fighting off raptors, sparrows taking sand baths and more
-  - Powerline sitting is currently experimental and needs a custom terrain, we hope to roll this out to all powerlines later
+  - Powerline perching works on any terrain: baked lines and streamed vanilla lines alike
+  - Birds prefer high seats: wires, lanterns, poles and house roofs before the open ground
 - **Procedural Nests & Homing**
   - Nests spawn automatically where appropriate
+  - Barn swallows build nests inside barns and fly in and out through the opening
 - **Game Master & World Editor Integration**
-  - Game Master can only control spawn points and parameters like Count, Roaming Radius and other Behaviour Settings
+  - Game Master controls spawn points and parameters like Count, Roaming Radius and other Behaviour Settings
+  - Populate Terrain: one placed module fills the whole map with flocks, village species at houses and wild species over open land
 - **Audio & Ballistics**
   - Species-specific calls and songs
   - Gunshot, explosion, vehicle, and rotor hit detection

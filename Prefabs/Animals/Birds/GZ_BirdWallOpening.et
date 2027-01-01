@@ -1,0 +1,8 @@
+GZ_BirdWallOpening {
+ ID "6B30D277E3B1CA11"
+ components {
+  MeshObject "{6B30D277E3B1CA12}" {
+   Object "{6B2F83E6AF8BF3D0}Assets/Animals/Birds/Feathers/GZ_Feather_A.xob"
+  }
+ }
+}

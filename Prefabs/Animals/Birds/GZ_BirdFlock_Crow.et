@@ -45,7 +45,7 @@ GZ_BirdFlock : "{6AEAAB6C5779FADA}Prefabs/Animals/Birds/GZ_BirdFlock_Pigeon.et" 
  m_fShowDistance 600
  m_fPerchRadius 140
  m_fCallPause 25
- m_eHabits 288
+ m_eHabits 4384
  m_fCarrionRadius 350
  m_fCarrionDelay 25
  m_fCarrionTime 90

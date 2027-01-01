@@ -1,0 +1,8 @@
+GZ_BirdFlock : "{6AD34EEC6B244C48}Prefabs/Animals/Birds/GZ_BirdFlock_Swallow.et" {
+ coords 2019.642 51.44 2979.849
+ m_fPerchRadius 400
+ m_bMarkSpots 1
+}
+GZ_BirdFlock : "{6B3062988E0405DF}PrefabsEditable/Animals/Birds/E_GZ_BirdFlock_Chough.et" {
+ coords 2017.618 50.945 2971.426
+}

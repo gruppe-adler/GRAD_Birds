@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6B30D5110C1E4A03}Configs/Editor/AttributeLists/GZ_Birds_Curiosity_Attributes.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+ }
+}

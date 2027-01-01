@@ -197,7 +197,7 @@ modded class SCR_PlayerController
 	{
 		GZ_BirdFlock birds = GZ_BirdFlock.FromId(flock);
 		if (birds && GZ_AcceptBirds(birds.GetOrigin()))
-			birds.HitByPlayer(bird, hit, way);
+			birds.HitByPlayer(bird, hit, way, GetControlledEntity());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -205,7 +205,7 @@ modded class SCR_PlayerController
 	protected void GZ_RpcAskBirdBlast(vector pos, float radius)
 	{
 		if (GZ_AcceptBirds(pos))
-			GZ_BirdFlock.TestBlast(pos, Math.Clamp(radius, 0, 25));
+			GZ_BirdFlock.TestBlast(pos, Math.Clamp(radius, 0, 25), GetControlledEntity());
 	}
 
 	//------------------------------------------------------------------------------------------------

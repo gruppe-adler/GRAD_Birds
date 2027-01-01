@@ -536,19 +536,19 @@ class GZ_BirdHits : GenericEntity
 		if (speed > 15)
 		{
 			if (bent)
-				GZ_BirdFlock.TestShot(from, bend, 0.5 * shot.m_fMass * speed * speed, shot.m_bOurs);
+				GZ_BirdFlock.TestShot(from, bend, 0.5 * shot.m_fMass * speed * speed, shot.m_bOurs, shot.m_Shooter);
 			speed = shot.m_vVel.Length();
 			if (alive && bent)
-				GZ_BirdFlock.TestShot(bend, to, 0.5 * shot.m_fMass * speed * speed, shot.m_bOurs);
+				GZ_BirdFlock.TestShot(bend, to, 0.5 * shot.m_fMass * speed * speed, shot.m_bOurs, shot.m_Shooter);
 			else if (alive)
-				GZ_BirdFlock.TestShot(from, to, 0.5 * shot.m_fMass * speed * speed, shot.m_bOurs);
+				GZ_BirdFlock.TestShot(from, to, 0.5 * shot.m_fMass * speed * speed, shot.m_bOurs, shot.m_Shooter);
 		}
 
 		if (!alive && shot.m_fBlast > 0)
 		{
 			SCR_PlayerController me = SCR_PlayerController.Cast(GetGame().GetPlayerController());
 			if (Replication.IsServer())
-				GZ_BirdFlock.TestBlast(to, shot.m_fBlast);
+				GZ_BirdFlock.TestBlast(to, shot.m_fBlast, shot.m_Shooter);
 			else if (me)
 				me.GZ_TellBirdBlast(to, shot.m_fBlast);
 		}

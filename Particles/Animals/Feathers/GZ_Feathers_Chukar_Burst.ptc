@@ -16,12 +16,9 @@ EffectDef {
    SizeRND 0.165
    RotMultiplier_3D 110 200 110
    RotRND_3D 180 260 180
-   RandomAngle 1
-   RandomRotDir 1
    RandomRotationSpace 1
-   RotationSpeedMast {
-    0 1 0.15 0.65 0.5 0.35 1 0.15
-   }
+   RandomRotDir 1
+   RandomAngle 1
    Velocity 2.2
    VelocityRND 4.6
    AirResistance 3.8
@@ -45,6 +42,9 @@ EffectDef {
    }
    EmittingTime 0.1
    Repeat 0
+   RotationSpeedMast {
+    0 1 0.15 0.65 0.5 0.35 1 0.15
+   }
   }
   EmitterDef body {
    ShapeType Sphere
@@ -61,12 +61,9 @@ EffectDef {
    SizeRND 0.125
    RotMultiplier_3D 140 220 140
    RotRND_3D 200 260 200
-   RandomAngle 1
-   RandomRotDir 1
    RandomRotationSpace 1
-   RotationSpeedMast {
-    0 1 0.15 0.65 0.5 0.35 1 0.15
-   }
+   RandomRotDir 1
+   RandomAngle 1
    Velocity 2.4
    VelocityRND 5.4
    AirResistance 4.4
@@ -90,6 +87,9 @@ EffectDef {
    }
    EmittingTime 0.1
    Repeat 0
+   RotationSpeedMast {
+    0 1 0.15 0.65 0.5 0.35 1 0.15
+   }
   }
   EmitterDef small {
    ShapeType Sphere
@@ -106,15 +106,12 @@ EffectDef {
    SizeRND 0.115
    RotMultiplier_3D 190 240 190
    RotRND_3D 240 280 240
-   RandomAngle 1
-   RandomRotDir 1
    RandomRotationSpace 1
-   RotationSpeedMast {
-    0 1 0.15 0.65 0.5 0.35 1 0.15
-   }
+   RandomRotDir 1
+   RandomAngle 1
    Velocity 2.8
    VelocityRND 6.2
-   AirResistance 5.0
+   AirResistance 5
    AirResistanceRND 2.6
    WindInfluence 0.95
    GravityMultiply 0.012
@@ -135,6 +132,9 @@ EffectDef {
    }
    EmittingTime 0.1
    Repeat 0
+   RotationSpeedMast {
+    0 1 0.15 0.65 0.5 0.35 1 0.15
+   }
   }
   EmitterDef down {
    ShapeType Sphere
@@ -145,23 +145,23 @@ EffectDef {
    LodMin 0
    LodMax 1
    Material "{6B2F0278DC1EC46F}Assets/Animals/Birds/Feathers/GZ_Feather_Down.emat"
-   SizeMultiplier 0.0172
-   SizeRND 0.0121
+   SizeMultiplier 0.017
+   SizeRND 0.012
    ScaleX 0.45
    RotMultiplier 90
    RandomRotDir 1
-   RandomAngle 1
    BillboardingType Full
+   RandomAngle 1
    FlipU Random
-   Velocity 2.0
+   Velocity 2
    VelocityRND 4.5
    AirResistance 5.2
    AirResistanceRND 2.4
-   WindInfluence 1.0
+   WindInfluence 1
    GravityMultiply 0.006
    GravityMultiplyRND 0.012
-   AnimFPS 0
    AnimOnce 0
+   AnimFPS 0
    LifetimeByAnim 0
    RandomFrame 1
    Lifetime 7
@@ -193,12 +193,9 @@ EffectDef {
    SizeRND 0.316
    RotMultiplier_3D 300 200 300
    RotRND_3D 400 400 400
-   RandomAngle 1
-   RandomRotDir 1
    RandomRotationSpace 1
-   RotationSpeedMast {
-    0 1 0.02 1 0.05 0 1 0
-   }
+   RandomRotDir 1
+   RandomAngle 1
    Velocity 1.2
    VelocityRND 4.4
    AirResistance 0.25
@@ -207,10 +204,9 @@ EffectDef {
    GravityMultiply 1
    GravityMultiplyRND 0
    EnableCollisions 1
-   NormalRestitution 0.03
-   TagentialRestitution 0
+   NormalRestitution 0.101
    Friction 1
-   RotDampBySliding 20
+   RotDampBySliding 1
    Lifetime 35
    LifetimeRND 10
    LifetimeShortening 0
@@ -222,6 +218,9 @@ EffectDef {
    }
    EmittingTime 0.1
    Repeat 0
+   RotationSpeedMast {
+    0 1 0.02 1 0.05 0 1 0
+   }
   }
   EmitterDef flesh_b {
    ShapeType Sphere
@@ -238,12 +237,9 @@ EffectDef {
    SizeRND 0.389
    RotMultiplier_3D 300 200 300
    RotRND_3D 400 400 400
-   RandomAngle 1
-   RandomRotDir 1
    RandomRotationSpace 1
-   RotationSpeedMast {
-    0 1 0.02 1 0.05 0 1 0
-   }
+   RandomRotDir 1
+   RandomAngle 1
    Velocity 1.2
    VelocityRND 4.4
    AirResistance 0.25
@@ -252,10 +248,9 @@ EffectDef {
    GravityMultiply 1
    GravityMultiplyRND 0
    EnableCollisions 1
-   NormalRestitution 0.03
-   TagentialRestitution 0
+   NormalRestitution 0.1
    Friction 1
-   RotDampBySliding 20
+   RotDampBySliding 1
    Lifetime 35
    LifetimeRND 10
    LifetimeShortening 0
@@ -267,6 +262,9 @@ EffectDef {
    }
    EmittingTime 0.1
    Repeat 0
+   RotationSpeedMast {
+    0 1 0.02 1 0.05 0 1 0
+   }
   }
   EmitterDef flesh_c {
    ShapeType Sphere
@@ -283,12 +281,9 @@ EffectDef {
    SizeRND 0.341
    RotMultiplier_3D 300 200 300
    RotRND_3D 400 400 400
-   RandomAngle 1
-   RandomRotDir 1
    RandomRotationSpace 1
-   RotationSpeedMast {
-    0 1 0.02 1 0.05 0 1 0
-   }
+   RandomRotDir 1
+   RandomAngle 1
    Velocity 1.2
    VelocityRND 4.4
    AirResistance 0.25
@@ -297,10 +292,9 @@ EffectDef {
    GravityMultiply 1
    GravityMultiplyRND 0
    EnableCollisions 1
-   NormalRestitution 0.03
-   TagentialRestitution 0
+   NormalRestitution 0.1
    Friction 1
-   RotDampBySliding 20
+   RotDampBySliding 1
    Lifetime 35
    LifetimeRND 10
    LifetimeShortening 0
@@ -312,120 +306,123 @@ EffectDef {
    }
    EmittingTime 0.1
    Repeat 0
+   RotationSpeedMast {
+    0 1 0.02 1 0.05 0 1 0
+   }
   }
   EmitterDef blood_cloud {
    ShapeType Sphere
    ShapeSize 0.02 0.02 0.02
-   LodMin 0
-   LodMax 1
-   BillboardingType Full
-   RandomAngle 1
-   RandomRotDir 1
-   AnimOnce 0
-   AnimFPS 0
-   LifetimeByAnim 0
-   RandomFrame 1
-   Color {
-    0 0.17 0.005 0.004 1 0.12 0.004 0.003
-   }
-   EmittingTime 0.1
-   Repeat 0
    ConeAngle 360 0 360
    MaxNum 13
    BirthRate 50000
+   LodMin 0
+   LodMax 1
    Material "{6B2FEE07164A676D}Particles/Animals/Feathers/GZ_Blood_Mist.emat"
    SizeMultiplier 0.267
    SizeRND 0.223
+   RandomRotDir 1
+   BillboardingType Full
+   RandomAngle 1
    FlipU Random
    Velocity 0.25
    VelocityRND 2.12
    AirResistance 5
    WindInfluence 0.4
    GravityMultiply 0.35
+   AnimOnce 0
+   AnimFPS 0
+   LifetimeByAnim 0
+   RandomFrame 1
    Lifetime 0.4
    LifetimeRND 0.35
+   Color {
+    0 0.17 0.005 0.004 1 0.12 0.004 0.003
+   }
    Alpha {
     0 1 1 1
    }
    Size {
     0 0.35 0.3 1 0.6 0.9 1 0
    }
+   EmittingTime 0.1
+   Repeat 0
   }
   EmitterDef blood_streaks {
    ShapeType Sphere
    ShapeSize 0.02 0.02 0.02
-   LodMin 0
-   LodMax 1
-   BillboardingType Full
-   RandomAngle 0
-   RandomRotDir 1
-   AnimOnce 0
-   AnimFPS 0
-   LifetimeByAnim 0
-   RandomFrame 1
-   Color {
-    0 0.16 0.005 0.004 1 0.1 0.003 0.003
-   }
-   EmittingTime 0.1
-   Repeat 0
    ConeAngle 360 0 360
    MaxNum 11
    BirthRate 50000
+   LodMin 0
+   LodMax 1
    Material "{6B2FA6034961FB28}Particles/Animals/Feathers/GZ_Blood_Streak.emat"
    SizeMultiplier 0.1
    SizeRND 0.134
+   RandomRotDir 1
+   BillboardingType Full
    VelAngle 1
+   RandomAngle 0
    Velocity 0.75
    VelocityRND 2.5
    AirResistance 1
    GravityMultiply 0.8
+   AnimOnce 0
+   AnimFPS 0
+   LifetimeByAnim 0
+   RandomFrame 1
    Lifetime 0.35
    LifetimeRND 0.3
+   Color {
+    0 0.16 0.005 0.004 1 0.1 0.003 0.003
+   }
    Alpha {
     0 1 1 1
    }
    Size {
     0 0.2 0.35 0.9 0.65 0.8 1 0
    }
+   EmittingTime 0.1
+   Repeat 0
   }
   EmitterDef blood_drops {
    ShapeType Sphere
    ShapeSize 0.02 0.02 0.02
-   LodMin 0
-   LodMax 1
-   BillboardingType Full
-   RandomAngle 1
-   RandomRotDir 1
-   AnimOnce 0
-   AnimFPS 0
-   LifetimeByAnim 0
-   RandomFrame 1
-   Color {
-    0 0.3 0.01 0.008 1 0.24 0.008 0.007
-   }
-   EmittingTime 0.1
-   Repeat 0
    ConeAngle 360 0 360
    MaxNum 47
    BirthRate 50000
+   LodMin 0
+   LodMax 1
    Material "{0583F3B3DD46E8FD}Particles/_Materials/Fluid/Blood_Red_Stones.emat"
    SizeMultiplier 0.007
    SizeRND 0.013
    ScaleX 0.6
+   RandomRotDir 1
+   BillboardingType Full
+   RandomAngle 1
    Velocity 2
    VelocityRND 5.5
    AirResistance 0.3
    GravityMultiply 1
    EnableCollisions 1
-   LifetimeShortening 1
+   AnimOnce 0
+   AnimFPS 0
+   LifetimeByAnim 0
+   RandomFrame 1
    Lifetime 1.6
    LifetimeRND 0.8
+   LifetimeShortening 1
+   Color {
+    0 0.3 0.01 0.008 1 0.24 0.008 0.007
+   }
    Alpha {
     0 1 1 1
    }
    Size {
     0 1 1 0.8
    }
+   EmittingTime 0.1
+   Repeat 0
   }
  }
 }

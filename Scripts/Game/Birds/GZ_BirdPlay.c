@@ -72,7 +72,9 @@ class GZ_BirdPlay
 		Print("GZ_BirdPlay: " + why + ": bird lists emptied");
 		s_World = null;
 		GZ_BirdBenchmark.CleanupPlayHooks(true);
+		GZ_BirdBehaviourTests.CleanupPlayHooks(true);
 		GZ_BirdFlock.ForgetWorld();
+		GZ_BirdVignette.Forget();
 	}
 }
 
@@ -82,12 +84,14 @@ modded class ArmaReforgerScripted
 	{
 		bool ok = super.OnGameStart();
 		GZ_BirdBenchmark.InitPlayHooks();
+		GZ_BirdBehaviourTests.InitPlayHooks();
 		return ok;
 	}
 
 	override protected void OnBeforeWorldCleanup()
 	{
 		GZ_BirdBenchmark.CleanupPlayHooks(false);
+		GZ_BirdBehaviourTests.CleanupPlayHooks(false);
 		GZ_BirdFlock.ForgetWorld();
 		super.OnBeforeWorldCleanup();
 	}
@@ -95,6 +99,7 @@ modded class ArmaReforgerScripted
 	override void OnGameEnd()
 	{
 		GZ_BirdBenchmark.CleanupPlayHooks(false);
+		GZ_BirdBehaviourTests.CleanupPlayHooks(false);
 		GZ_BirdFlock.ForgetWorld();
 		super.OnGameEnd();
 	}

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{65F9E303C0BAB226}Assets/Structures/Infrastructure/Power/Powerlines/data/HV_02_powerline_wire.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

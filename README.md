@@ -23,7 +23,7 @@ Ambient addon for **Arma Reforger**. It replaces fixed-curve ambient birds with 
 | `Pigeon` | Rock Pigeon | *Columba livia* | Cohesive village flocks, rooftops, powerlines, courtyards | Sparse twig ledge platform |
 | `Dove` | Laughing Dove | *Spilopelia senegalensis* | Independent pairs/groups, courtship climbs & glides, wires | Shallow twig ledge saucer |
 | `Sparrow` | Tree Sparrow | *Passer montanus* | Chattering hopping troops, wire rows, dust baths | Domed grass nest under eaves |
-| `Swallow` | Barn Swallow | *Hirundo rustica* | Wire perches, fast low skimming flights, mobbing | Mud half-cup under eaves |
+| `Swallow` | Barn Swallow | *Hirundo rustica* | Wire perches, fast low skimming flights, mobbing; nests and flies inside barns | Mud half-cup under eaves and on barn walls inside |
 | `Crow` | Carrion Crow | *Corvus corone* | Patrols poles/fields, sentry watch, raptor mobbing, carrion | Deep stick cup in trees/poles |
 | `Magpie` | Eurasian Magpie | *Pica pica* | Territorial hopping pairs, long tail, mobbing, carrion | Domed thorny stick nest |
 | `Roller` | European Roller | *Coracias garrulus* | Wire perches, beetle sallies, acrobatic rolling displays | Wall/bank cavity rim |
@@ -40,13 +40,14 @@ Ambient addon for **Arma Reforger**. It replaces fixed-curve ambient birds with 
 
 - **Natural Flight & Ground Simulation**
   - Neighbour-based boid steering, thermal soaring, hovering, rolling dives, prey stoops, raptor mobbing, dust baths, and sentry watch.
-  - Automatic perching on powerlines (`GZ_BirdWires`), poles, rooftops, ledges, and terrain — with biomechanically driven walking/hopping (`GZ_BirdLegs`), articulated toe gripping (`GZ_BirdGrip`), smooth wing-folding, stretching and flapping on the ground and on wires (`GZ_BirdFolds`), and head/tail/wingtip air response (`GZ_BirdPose`).
+  - Automatic perching on powerlines (`GZ_BirdWires`) on any terrain — baked Workbench lines and streamed vanilla lines alike — plus lanterns and lamp posts, poles, rooftops, ledges, and terrain, with biomechanically driven walking/hopping (`GZ_BirdLegs`), articulated toe gripping (`GZ_BirdGrip`), smooth wing-folding, stretching and flapping on the ground and on wires (`GZ_BirdFolds`), and head/tail/wingtip air response (`GZ_BirdPose`).
   - Dynamic carrion hierarchy (`GZ_BirdCarrion`): crows, magpies, vultures, and eagles discover fallen players/AI outdoors, circle overhead, land in rank order, and feed.
 - **Procedural Nests & Homing**
   - 13 species-accurate multi-material PBR nest prefabs placed automatically on eaves, ledges, trees/poles, cliff crags, or ground scrapes (`GZ_BirdNests`) with zero manual placement required.
+  - Barn swallows nest **inside barns**: the search finds the opening in the barn walls, checks it is wide enough for the wings (a ball trace, like the bats of GRAD Zuhak measure their rooms), places nests on the inner walls under the roof, and the birds fly in and out through the opening.
   - Birds claim persistent home nests and return to roost or hover-visit between flights.
 - **Game Master & World Editor Integration**
-  - 13 editable Game Master modules under **Systems** (`PrefabsEditable/Animals/Birds/E_GZ_BirdFlock_*.et`) with head-only species portrait tiles, 3D world/map icons, hover tooltips, and custom double-click properties dialog.
+  - 13 editable Game Master modules under **Systems** (`PrefabsEditable/Animals/Birds/E_GZ_BirdFlock_*.et`) with head-only species portrait tiles, 3D world/map icons, hover tooltips, and custom double-click properties dialog — including a **Populate Terrain** switch that spreads configurable flocks over the whole map from one module (village species at houses, wild species over open land) and a **Mark Spots** debug checkbox for missing-seat hunts.
   - Live-editable attributes (replicated in multiplayer): **Bird Count**, **Roam Radius**, **Home Nests**, **Nest Return Tendency**, **Flee Distance**, **Call Interval**, **Flight Style**, and **Independent Rhythm**.
 - **Audio & Ballistics**
   - Species-specific calls and songs with audio-driven animated beaks (`GZ_BirdBeak`), plus state- and distance-gated wingbeat, takeoff, and landing audio — quiet at distance, audible up close (~9–12 m) or when startled, with heavy close-pass feather rattling for vultures and eagles.
@@ -64,7 +65,7 @@ Ambient addon for **Arma Reforger**. It replaces fixed-curve ambient birds with 
 1. **Add Dependency:** Add `GRAD_Birds` (`6B311554E0050E15`) to your scenario or terrain `addon.gproj`.
 2. **Place Flocks:**
    - **World Editor:** Drag any `Prefabs/Animals/Birds/GZ_BirdFlock_<Species>.et` onto the terrain (its position defines the flock's home territory).
-   - **Game Master:** Open the **Systems** browser, place any `Bird: <Species>` module, and double-click it to tune count, roam radius, nesting, and flight behavior live.
+   - **Game Master:** Open the **Systems** browser, place any `Bird: <Species>` module, and double-click it to tune count, roam radius, nesting, and flight behavior live — or tick **Populate Terrain** on one module and it fills the whole map with flocks, no hand placement needed.
 3. **Optional — Disable Vanilla Flocks:** Set `MaxActiveAnimals 0` on `AIBirdManagerComponent` inside `SCR_AIWorld` to replace default engine birds completely.
 4. **Test Worlds:** Open `worlds/bird_species_tests.ent` (all 13 species showcased around a test powerline) or `worlds/bird_tests.ent` on Arland.
 
@@ -73,6 +74,7 @@ Ambient addon for **Arma Reforger**. It replaces fixed-curve ambient birds with 
 ## Documentation & Licensing
 
 - **Technical Architecture & Asset Pipeline:** [Docs/birds/README.md](Docs/birds/README.md) · [Docs/birds/Nests_Research.md](Docs/birds/Nests_Research.md)
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 - **Species Avatars & PR Assets:** [Docs/birds/avatars/](Docs/birds/avatars/)
 - **License:** [Arma Public License (APL)](LICENSE): share and adapt with credit, non-commercial, Arma games only. Third-party material keeps its own license.
 - **Third-Party Credits & Licenses:** [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md)

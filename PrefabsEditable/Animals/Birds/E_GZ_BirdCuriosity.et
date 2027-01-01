@@ -1,0 +1,43 @@
+GZ_BirdCuriosity : "{6B30D5110C1E5A03}Prefabs/Animals/Birds/GZ_BirdCuriosity.et" {
+ ID "6B30D5110C1E5B01"
+ components {
+  SCR_EditableSystemComponent "{6B30D5110C1E5B02}" {
+   m_EntityType SYSTEM
+   m_UIInfo SCR_EditableEntityUIInfo "{6B30D5110C1E5B03}" {
+    Name "Bird Curiosity"
+    Description "A place the birds come and look at. Tick the species in the double-click dialog: in flight they hover at it and fly on, landed they sit down on it. Origin where they look, Z axis where they come from. Inside a barn they go through its opening. Put a landed marker where the birds should stand."
+    Icon "{6B30310C72F575D1}UI/Textures/Editor/EditableEntities/Systems/GZ_EditableEntity_Birds.edds"
+    m_aAuthoredLabels {
+     ENTITYTYPE_SYSTEM CONTENT_MODDED
+    }
+    m_EntityBudgetCost {
+     SCR_EntityBudgetValue "{6B30D5110C1E5B04}" {
+      m_BudgetType SYSTEMS
+      m_Value 1
+     }
+    }
+   }
+   m_bAutoRegister ALWAYS
+   m_bStatic 0
+   m_Flags 65
+  }
+  RplComponent "{6B3343E06F24480E}" {
+  }
+  Hierarchy "{6B30D5110C1E5B06}" {
+  }
+ }
+ coords -2.791 7.836 2.823
+ m_bPigeon 0
+ m_bDove 0
+ m_bMagpie 0
+ m_bRoller 0
+ m_bCrow 0
+ m_bChukar 0
+ m_bKestrel 0
+ m_bChough 0
+ m_bEagle 0
+ m_bVulture 0
+ m_bBeardedVulture 0
+ m_bCheckLanded 1
+ m_bShowInGame 1
+}

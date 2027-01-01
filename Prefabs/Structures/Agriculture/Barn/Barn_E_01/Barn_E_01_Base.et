@@ -1,0 +1,103 @@
+SCR_DestructibleBuildingEntity : "{A43A100E3C377DB2}Prefabs/Structures/Core/Building_Base.et" {
+ ID "4121E77AE187EDE5"
+ {
+  $grp GZ_BirdCuriosity : "{6B30D5110C1E5B07}PrefabsEditable/Animals/Birds/E_GZ_BirdCuriosity.et" {
+   {
+    ID "6C42D7F961C2FDC4"
+    coords -2.185 5.011 0.024
+    m_bRoller 0
+    m_bChukar 0
+    m_bKestrel 0
+    m_bChough 0
+    m_bEagle 0
+    m_bVulture 0
+    m_bBeardedVulture 0
+    m_bCheckLanded 1
+   }
+   {
+    ID "6C42D7F9D595A009"
+    coords -2.193 5.018 2.139
+    m_bRoller 0
+    m_bChukar 0
+    m_bKestrel 0
+    m_bChough 0
+    m_bEagle 0
+    m_bVulture 0
+    m_bBeardedVulture 0
+    m_bCheckLanded 1
+   }
+   {
+    ID "6C42D7F9D595A01A"
+    coords -2.193 5.018 0.576
+    m_bRoller 0
+    m_bChukar 0
+    m_bKestrel 0
+    m_bChough 0
+    m_bEagle 0
+    m_bVulture 0
+    m_bBeardedVulture 0
+    m_bCheckLanded 1
+   }
+   {
+    ID "6C42D7F9D595A020"
+    coords 2.47 5.018 0.576
+    m_bRoller 0
+    m_bChukar 0
+    m_bKestrel 0
+    m_bChough 0
+    m_bEagle 0
+    m_bVulture 0
+    m_bBeardedVulture 0
+    m_bCheckLanded 1
+   }
+   {
+    ID "6C42D7F9D595A07C"
+    coords 2.47 5.018 0.024
+    m_bRoller 0
+    m_bChukar 0
+    m_bKestrel 0
+    m_bChough 0
+    m_bEagle 0
+    m_bVulture 0
+    m_bBeardedVulture 0
+    m_bCheckLanded 1
+   }
+   {
+    ID "6C42D7F9D595A1B4"
+    coords -2.193 5.018 -2.608
+    m_bRoller 0
+    m_bChukar 0
+    m_bKestrel 0
+    m_bChough 0
+    m_bEagle 0
+    m_bVulture 0
+    m_bBeardedVulture 0
+    m_bCheckLanded 1
+   }
+   {
+    ID "6C42D7F9D595A1C0"
+    coords 2.47 5.068 -2.375
+    m_bRoller 0
+    m_bChukar 0
+    m_bKestrel 0
+    m_bChough 0
+    m_bEagle 0
+    m_bVulture 0
+    m_bBeardedVulture 0
+    m_bCheckLanded 1
+   }
+   {
+    ID "6C42D7F9D595A1D3"
+    coords 2.489 5.018 2.139
+    m_bRoller 0
+    m_bChukar 0
+    m_bKestrel 0
+    m_bChough 0
+    m_bEagle 0
+    m_bVulture 0
+    m_bBeardedVulture 0
+    m_bCheckLanded 1
+   }
+  }
+ }
+}

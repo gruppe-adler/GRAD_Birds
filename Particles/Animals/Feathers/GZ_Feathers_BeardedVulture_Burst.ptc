@@ -207,10 +207,9 @@ EffectDef {
    GravityMultiply 1
    GravityMultiplyRND 0
    EnableCollisions 1
-   NormalRestitution 0.03
-   TagentialRestitution 0
+   NormalRestitution 0.1
    Friction 1
-   RotDampBySliding 20
+   RotDampBySliding 1
    Lifetime 35
    LifetimeRND 10
    LifetimeShortening 0
@@ -252,10 +251,9 @@ EffectDef {
    GravityMultiply 1
    GravityMultiplyRND 0
    EnableCollisions 1
-   NormalRestitution 0.03
-   TagentialRestitution 0
+   NormalRestitution 0.1
    Friction 1
-   RotDampBySliding 20
+   RotDampBySliding 1
    Lifetime 35
    LifetimeRND 10
    LifetimeShortening 0
@@ -297,10 +295,9 @@ EffectDef {
    GravityMultiply 1
    GravityMultiplyRND 0
    EnableCollisions 1
-   NormalRestitution 0.03
-   TagentialRestitution 0
+   NormalRestitution 0.1
    Friction 1
-   RotDampBySliding 20
+   RotDampBySliding 1
    Lifetime 35
    LifetimeRND 10
    LifetimeShortening 0

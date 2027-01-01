@@ -1,0 +1,23 @@
+FrameWidgetClass {
+ {
+  ImageWidgetClass "{5ABB4A9EBF5A961D}" {
+   Name "Vignette"
+   Slot FrameWidgetSlot "{33821796246966BC}" {
+    Anchor 0 0 1 1
+    PositionX 0
+    OffsetLeft 0
+    PositionY 0
+    OffsetTop 0
+    SizeX 0
+    OffsetRight 0
+    SizeY 0
+    OffsetBottom 0
+   }
+   "Is Enabled" 0
+   "Is Visible" 0
+   Opacity 0
+   Color 1 0.12 0.12 1
+   Texture "{CA1F7652B536AA21}UI/Textures/ScreenEffects/Suppression/supressionVignette4.edds"
+  }
+ }
+}

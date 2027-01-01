@@ -27,6 +27,17 @@ Drag a `Prefabs/Animals/Birds/GZ_BirdFlock_<kind>.et` into the world. Its positi
 `worlds/bird_species_tests.ent` has one flock of every kind around a small powerline. In play mode it starts in the Game Master
 camera beside the line; Y closes and opens it.
 
+**As Game Master in the game:** place the `Birds Config` module from the Systems browser once and double-click it: it carries
+the settings that belong to the birds as a whole. **Trace Flight Paths** draws a line behind every flying bird of every
+flock, red where the way went through an object instead of around it, kept for the `Trace Length` in seconds; it needs
+debug rendering like the Mark Spots spheres, so the Workbench or a game started with `-debug`. **Populate Terrain**
+fills the whole map from that one module, so no flock has to be placed by hand: village species (sparrow, swallow, pigeon,
+dove, magpie, roller, crow) come at the houses the seat search knows, wild species (chukar, kestrel, crow, chough, eagle,
+vulture, bearded vulture) over the open land; nothing on water or steep slopes, at least 220 m apart. `Total Flocks` sets
+how many, `Species Mix` narrows it to village or wild birds. The spawned flocks are normal GM modules themselves, each can
+be tuned and marked on its own. Untick `Populate Terrain` and they all go away; change the count and they are spread anew.
+The flocks live until the module is removed or the mission ends; they are not saved with the world.
+
 To disable the game's built-in flocks on a terrain, set `MaxActiveAnimals 0` on the `AIBirdManagerComponent` of `SCR_AIWorld`.
 
 Bird models exist only on each player's machine and only near the camera; the server decides what the birds do (see Multiplayer below). Measured on the real map (diagnostic build, 2026-12-28): about
@@ -63,6 +74,52 @@ raises its wings and gapes (`m_fThreat`).
 **On wires, poles and the ground** birds turn and tilt their heads in jerks, look up and down and comb their feathers. The voice of a flock
 comes mostly from a sitting bird, which raises its head and sings; on a wire another one often answers. `Call Pause` sets how often.
 
+**Which seat a bird takes.** Every round the flock draws whether it sits high or feeds on the ground (`High Share`, default 0.9; `Wire Share`
+and `Pole Share` push their own). A high round takes the first seat the search finds: a wire, else a **lantern or lamp** (found by prefab
+name, used like a pole without cables, its cap is the seat), else a **pole top**, else a **house roof** — level, at least 2.5 m above the
+ground; the houses come from the nest-places list and from `AfghanHouse`/`Barn` names, the same scan that reads the cables. Only when
+nothing of that is around does a high round land on the ground. Ground birds (RUNNER) never leave the ground.
+
+**Finding missing seats.** `m_bMarkSpots` (Perches) draws a debug sphere on every seat the search knows: two per wire at the seat
+zones, one on every lantern and pole top that passed the both-feet test, one on every sampled roof seat. Magenta marks wires, orange
+lanterns and poles, cyan roofs. Whatever has no sphere is not seen as a seat — that is the missing one to report (prefab name and
+place). As Game Master it is the `Mark Spots` checkbox in the double-click dialog, so it can be toggled on any placed flock in the
+game. The spheres are the engine's debug shapes, the same kind the `m_bDraw` attribute paints: no entities are spawned and nothing
+is replicated, and they are only drawn while debug rendering is on — in the Workbench and in a game started with `-debug`.
+
+**Watching a flock.** As Game Master, right-click a flock in the world and pick `Bird follow cam`: the view sits behind one
+bird and looks at it, for as long as one wants, no automatic switching. Q and E jump to the previous or next bird, the mouse
+wheel pulls the seat closer or pushes it away, the right mouse button held down drags the seat around the bird, and X hands
+the view back without hunting for the menu entry. Those
+keys come from the addon's own input context (`Configs/System/chimeraInputCommon.conf`), which the cam keeps alive while it
+runs, so they work with the editor open and while the Game Master walks around as a character alike. The view follows the
+bird in every mode: while the editor is open, the ride takes the editor camera itself (its input is off for that time, so
+the Game Master camera does not fight the bird, and it goes back to where it stood when the ride ends), and when the editor
+is closed the ride simply keeps going on a scripted camera, so leaving the Game Master does not end it. The seat starts
+behind and a little above the bird, and the old view comes back when the entry is picked again, when the flock is left (it
+starts again by itself when the flock comes back in reach), or when X is pressed, which also opens the editor again when it
+was closed, so X always returns to the Game Master. A table in the corner shows the
+followed bird (state, activity, speed, seat) and the values behind the seat choice: seat chances, own rhythm, perch radius
+and gap, air and ground time, the seat counters of the running round and what the search has found. The table is drawn like
+the Mark Spots spheres, with debug rendering; the camera itself also works in a normal session. The entry shows on flocks
+the Game Master can edit: the bird modules of the placement menu and the flocks of Populate Terrain, all of them GM-editable.
+Flocks placed in the World Editor from the plain `GZ_BirdFlock_*` prefabs have no Game Master component and cannot be
+right-clicked, so watch one of the GM ones. Only one flock should hold the camera at a time, only on the machine with the
+screen.
+
+**Why so few birds on the wires?** With `m_bLog` on, every round ends with two lines in the script.log:
+
+```
+[GZ_BirdFlock] round 128 over, wire round 1: wire 9, pole 2, roof 4, nest 0, ground 13
+[GZ_BirdFlock] knows 3 wires, 6 poles, 5 roofs; wire tries: taken 9, gone 0, middle 12, busy 6, camera 0, steep 0
+```
+
+It says whether the round was a wire round at all (`wire round 0` = the flock fed on the ground this time, that is the `High Share` roll),
+how many birds ended up on which seat, what the search knows around home, and why a wire was not taken: `gone` = its pole was removed,
+`middle` = the drawn part over the street (nobody sits there), `busy` = another bird was already there, `camera` = too close to the
+watching player, `steep` = the sag is steeper than a bird stands (up[1] < 0.94, a hint for a wrong sag). Many `steep` or `knows 0 wires`
+point at the wire registration; many `busy` with a big flock mean the line is simply full.
+
 **In the air** the head stays level while the body banks, the tail fans and twists to steer, and the wing tips bend with the load and
 flutter in the wind (up to 70 m from the camera).
 
@@ -80,10 +137,56 @@ Swallows in the air fly there, flutter at the rim for a moment and leave; droppi
 `GZ_SwallowNest_A/B` can also be placed by hand: origin on the wall, Z away from it. New houses: `generator/nests/list.sh` (all places the search finds, in
 an own game), `models.py` (their models), `verify.py +` (test against the drawn triangles), `genplaces.py` (the script).
 
+**Inside buildings: markers, doors, ruins.** Nests inside a building need a way in, and the search finds it in this order:
+
+1. **A `GZ_BirdWallOpening` marker** says this wall is always open, however narrow the gap: origin in the middle of the opening, Z axis into the building. No traces at all, no name test on the building.
+2. **A door panel of the prefab** (`DoorComponent`, deduced from the component, not from any prefab name): the door is the panel's centre, the way in points at the building's centre. Doors move, so whether the gap is really open the birds judge live, on every flight through it, with the same wing-wide ball the bats take their rooms with: open the barn door and the swallows can come in, close it and they stay out.
+3. **Only for ruins** (`Ruin` in the prefab name): the `FindDoor` wall walk, a coarse pass over all four sides and all heights, a fine one at swallow width only when there is none, under a trace budget. Ruins have no door panels and no markers, so their gaps have to be measured.
+
+A building without any of these keeps its nests outside. When a way in is known, every second try samples the inner walls high under the roof instead of the outside, through the same wall/roof chain as before, and the spot keeps the door and the way in. Swallows fly to such a nest through the opening, 2.5 m ahead of it until they are inside, straight to the nest gate from there, and out through the opening again when they leave. Interior spots score higher, so swallows prefer them.
+
+**Nest-spot markers.** A `GZ_BirdNestSpot` marker is a curated nest place: origin on the wall, Z axis away from it. The search anchors the nest at the marker and only irons out the millimetres (snap onto the wall, shelter above, reach from below, beam beside); a marker place scores higher than any found one. A building with nest-spot markers gets no random tries. Both markers show their model only as a Workbench preview and hide themselves when the game runs.
+
+**Overriding a vanilla building prefab.** To curate a vanilla building, duplicate its prefab in the Workbench so the file lands at the *same relative path* as the vanilla one, and give the `.meta` file's `Name` the *vanilla* resource GUID and path (the same trick that overrides `chimeraInputCommon.conf`; an invented GUID makes the game silently ignore the file). Then add `GZ_BirdNestSpot` children for nest places and a `GZ_BirdWallOpening` where a wall is open. The search finds markers within about 2 m of a building's bounds, and a door panel nearest to the building's centre wins, so on tightly packed lots a neighbour's door loses.
+
+**Curiosity markers.** `GZ_BirdCuriosity.et` is a spot the birds come and look at: a flock within 70 m sends a flying bird now and then (about one attempt per bird per air minute). Two ways to place it: **in a building override**, as a `GZ_BirdCuriosity` child like the nest-spot markers, where the Workbench property grid has the species as a checkmark list (category `Species`, all on by default) and two styles under `Curiosity`: `Check In Flight` (default; hover at the marker for two to five seconds and fly on, without landing; a marker inside a barn gives swallows a reason to fly in and straight out again) and `Check Landed` (fly in and sit down on the spot, look around, take off with the others; put the marker where they should stand); both ticked throws a coin per visit. Like the other editor markers it shows its feather model only in the Workbench and hides in the game, unless `Show In Game` is ticked. Or **as the Game Master**: place `Bird Curiosity` under Systems, double-click it, and the same species list appears as checkboxes plus the `Check Style` spinbox (`In Flight`, `Landed`, `Both`); the Game Master's ticks sit on top of the baked ones, so one marker can be retuned live, and the GM variant has `Show In Game` on so it stays visible and clickable. The origin is where they look, the Z axis where they come from and leave to. Inside a barn the visit runs through its opening, and a door that stands closed stops it: the birds judge the gap live, with the wing-wide ball as always. Only one bird visits a marker at a time, and a visit only starts when the whole way fits the wings. `m_bLog` prints every visit: position, distance, in flight or landed.
+
+## Interest zones
+
+An interest zone tells the flocks around a building: this is worth a look. It is the `GZ_BirdCuriosity` marker of the section above, baked into the building itself, so every world that places the building has the zone without any further placing. Flocks within 70 m send a bird now and then, the way to the spot must fit the wings, and one bird visits at a time. This is the recipe for adding one to a building.
+
+**Adding an interest zone to a building:**
+
+1. **Override the building's prefab.** In the Workbench, duplicate the vanilla building's prefab so the copy lies at the *same relative path* as the vanilla file, and give the `.meta` file's `Name` the *vanilla* resource GUID and path; a made-up GUID makes the game silently ignore the whole file. The details and the pitfalls are under `Overriding a vanilla building prefab` above.
+2. **Add a `GZ_BirdCuriosity` child** to the override and place it: the origin is where the birds look, the Z axis the direction they come from and leave to. For `Check Landed`, put the origin at standing height where they should sit: the marker's height is the bird's height, there is no floor trace.
+3. **Tick the species** the zone invites, in the `Species` checkmark list of the property grid (all on by default). Neither ticked switches the marker off.
+4. **Set how they look**, under `Curiosity`: `Check In Flight` (hover at the spot for two to five seconds and fly on), `Check Landed` (fly in, sit down, look around, take off with the others), or both, a coin per visit.
+5. **Inside the building**, nothing else has to be marked: the visit runs through the building's opening, judged live with the wing-wide ball. An open barn door lets the swallows in to the marker, a closed one keeps them out.
+6. **`Show In Game` off** keeps the marker a Workbench preview that hides in the game, like the nest markers. Tick it only to see and click the marker while playing.
+
+To try a position or a species list before baking it: place the Game Master's `Bird Curiosity` under Systems, which is the same marker with `Show In Game` on and the same settings in its double-click dialog, and retune it live. To test a baked zone, place a flock within 70 m, switch its `m_bLog` on (it prints every visit: position, distance, in flight or landed) and watch the flight path trace.
+
+## Behaviour tests
+
+The two wanted behaviours have their own tests: no bird flies through a building, and curiosity markers are actually visited. They run in three layers; none of them needs a mission to be built first.
+
+**The static wiring test** checks the source itself: `Docs/birds/test_behaviour_wiring.sh` walks every script of the addon and makes sure the wiring every round of tuning relies on is still in place — the avoidance levers (the wing-wide probe, the brake, the direct velocity push, the takeoff seat skip, the curiosity floor clamps), the hits and gore energy table (the 10 kJ burst threshold, the 30 km/h vehicle, who decides whose bullets, the caps on feather clouds, pieces and stains), the carrion rules (open sky only, delay and rank honoured, room for the whole bird), the nest and door search (marker first, door panel deduced, ruins measured, the wing-wide ball on the gap, interior spots preferred), the droppings (client-only, capped, no marks on people or water) and the multiplayer guards (the server decides, rate and reach limits on player news) — that the harness is hooked into the game's start and end, and that none of the Enfusion traps this addon has fallen into once has crept back in (a missing `Class` type before an entity, a ternary, a `foreach ... in`, a format argument beyond `%9`, an `RemoveItem` with an index, an `ExcludeArray` on a reused `TraceParam`, half-edited braces). It is plain shell, it prints one `PASS`/`FAIL` line per check and exits non-zero on a `FAIL`.
+
+**The in-engine test** measures the behaviours live: `GZ_BirdBehaviourTests.c` runs in a normal game, started like the benchmark by a file `gz_bird_behaviour.req` in the profile folder (`Documents\My Games\ArmaReforgerWorkbench\profile`), its first line saying how many seconds to measure, 30 to 600, 120 if it says nothing else. Every half second it ball-traces the way of every flying bird of every active flock, the same wing-wide ball the flight path trace paints red, and counts the blocked pieces; a takeoff's first quarter counts as seat contact, like the trace. And it reads every curiosity marker's visit counter. The verdict lands in the script.log, one line per test under `[GZ_BirdBehaviours]`: **T1** passes when fewer than one blocked piece per flying-bird-minute was measured (a warning below three), **T2** passes for every marker that invites a flock within 70 m and was visited at least once; markers without an invited flock nearby, a world without markers and a camera standing away from the birds are reported `SKIP` instead of guessed at. The camera decides which flocks are active, so stand where the birds fly, GM or on foot.
+
+**The automated driver** does the whole round without touching the Workbench: `python Docs/birds/bird_behaviour.py --window 120` writes the request file, starts Workbench Play Mode over its NET API, waits for the result JSON the in-engine test writes (`gz_bird_behaviour_result.json` in the profile folder, like the benchmark's), prints the `[GZ_BirdBehaviours]` verdict lines and exits non-zero when something failed. Park the editor camera in the village before starting, or the run reports `SKIP` for everything.
+
 ## Powerlines
 
 `GZ_BirdWires.c` reads the cables when the game creates a power pole (`SCR_PowerPole`), because scripts cannot ask a finished
 `PowerlineEntity` for them. Birds find wires and poles within `Perch Radius` of their home, on their own.
+
+**Shipped worlds** stream the poles and cables as plain entities, without the Workbench generator that baked them, so a pole finds
+no cables around itself while it is created. A flock therefore scans for cable entities around its home when a player comes near
+(`ScanWires`): a cable entity carries no readable cable data, but its box tells the span, and the wire is built between the two
+poles the box reaches, from slot to slot (`RegisterCableEntity`). Poles that hang under one line entity are walked once per line:
+first their own slots pair up (`PairSlots`), and a pole whose line tells nothing pairs with its mutual nearest neighbour
+(`PairNeighbour`). That way wires appear on any terrain, vanilla Arland included, without any baking.
 
 The game picks a random sag for every cable and lets it swing in the wind; neither can be read. This addon therefore overrides
 `HV_03_powerline_wire.emat` and `WoodenSmall_01_powerline.emat` with a fixed sag of 7 cm per metre and no swing.

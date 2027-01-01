@@ -20,6 +20,18 @@ class GZ_NestSpot
 	bool m_bBusy;		//!< a bird is currently at/in this nest
 	float m_fScore;
 	string m_sRoof;		//!< model of the roof/support, for the log
+	bool m_bInterior;	//!< inside a barn, reached through its opening
+	vector m_vDoor;		//!< middle of that opening, on the wall plane
+	vector m_vDoorIn;	//!< from the opening into the barn, level
+}
+
+//! A barn whose inside the birds reach through its opening
+class GZ_BirdBarn
+{
+	vector m_vLow;		//!< world-space box
+	vector m_vHigh;
+	vector m_vDoor;		//!< middle of the opening, on the wall plane
+	vector m_vIn;		//!< from the opening into the barn, level
 }
 
 //! Finds places for bird nests around a flock's home: under eaves, on ledges, in trees/poles, on cliffs, or on the ground.
@@ -37,6 +49,9 @@ class GZ_BirdNests
 	static const int TRIES_PER_FRAME = 6;	//!< a try is 1 to 12 traces
 
 	protected static const ref array<string> NO_HOUSES = {"Tunnel", "Karez", "CoalMine", "Wall", "_Sup"};
+	//! only ruins fall back to the wall walk for their way in: they have no door panels and no curated markers
+	protected static const ref array<string> RUIN_NAMES = {"Ruin", "ruin"};
+	//! ruins have no door panels and no curated markers: their gaps are found by the wall walk alone
 	//! models whose collision has edges where nothing is to be seen: a nest below them would hang on the bare wall or in the air. Found by looking at one place per model on the whole map
 	protected static const ref array<string> FALSE_ROOFS = {"Terrace_K_1_", "House_K_1_", "House_C_3_", "House_C_11_", "House_C_12_EP1", "House_L_3_", "House_L_7_",
 		"TerraceHouse_Base_", "TerraceHouse_Lane", "A_Mosque_small_1_EP2", "Shed_02_", "Shed_03", "PortableCabin"};
@@ -61,9 +76,11 @@ class GZ_BirdNests
 	protected ref array<IEntity> m_aNests = {};
 	protected ref array<ref GZ_NestSpot> m_aFound = {};
 	protected ref array<ref GZ_NestSpot> m_aSpots = {};	// of the nests
+	protected ref array<ref GZ_BirdBarn> m_aBarns = {};	// barns whose inside is in use
 	protected ref array<ResourceName> m_aModels = {};
 	protected ref RandomGenerator m_Rnd = new RandomGenerator();
 	protected ref TraceParam m_Trace = new TraceParam();
+	protected ref TraceSphere m_BallTrace = new TraceSphere();	// ways that must fit the wings
 	protected GZ_ENestMode m_eMode = GZ_ENestMode.WALL_EAVE;
 	protected float m_fApart = APART;
 	protected float m_fRadius = 70;
@@ -76,6 +93,17 @@ class GZ_BirdNests
 	protected int m_iPerBuilding;
 	protected bool m_bLog;
 	protected vector m_vHome;
+	protected vector m_vDoor;		// the opening of the building being searched
+	protected vector m_vDoorIn;		// from that opening into the barn
+	protected bool m_bBarn;			// the inside of the building being searched is in use too
+	protected int m_iDoorTraces;		// budget, so the opening search cannot make one frame expensive
+	protected ref array<IEntity> m_aMarkerNests = {};	//!< nest-spot markers found at the building being searched
+	protected IEntity m_MarkerOpening;						//!< that building's nearest always-open wall marker
+	protected IEntity m_DoorPanel;							//!< that building's nearest door panel
+	protected float m_fOpeningDist;							//!< distance of that marker from the building's centre
+	protected float m_fDoorDist;								//!< distance of that panel from the building's centre
+	protected vector m_vScanCentre;						//!< the building's centre, to measure those distances from
+
 
 	//------------------------------------------------------------------------------------------------
 	void ~GZ_BirdNests()
@@ -153,6 +181,7 @@ class GZ_BirdNests
 		m_aPoles.Clear();
 		m_aFound.Clear();
 		m_aSpots.Clear();
+		m_aBarns.Clear();
 		m_iBuilding = -1;
 		m_iFallback = 0;
 		m_iPole = 0;
@@ -175,6 +204,209 @@ class GZ_BirdNests
 	int Count()
 	{
 		return m_aNests.Count();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! True when a place lies inside a barn, with the way out through its opening
+	bool DoorOut(vector pos, out vector door, out vector inward)
+	{
+		foreach (GZ_BirdBarn barn : m_aBarns)
+		{
+			if (pos[0] < barn.m_vLow[0] || pos[0] > barn.m_vHigh[0] || pos[1] < barn.m_vLow[1] || pos[1] > barn.m_vHigh[1] || pos[2] < barn.m_vLow[2] || pos[2] > barn.m_vHigh[2])
+				continue;
+
+			door = barn.m_vDoor;
+			inward = barn.m_vIn;
+			return true;
+		}
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Where birds can pass into a building: the first opening in its walls that fits the bird,
+	//! on whatever side, at whatever height, and as narrow as a swallow needs it. The wide
+	//! openings are walked over first with a coarse grid, and only when there is none the fine
+	//! walk looks for holes the size of the bird, so a big building without any stays cheap.
+	//! The door becomes the middle of the opening's height band, on the wall plane
+	protected bool FindDoor(BaseWorld world, IEntity building)
+	{
+		m_vDoor = vector.Zero;
+		m_vDoorIn = vector.Zero;
+
+		vector lo, hi;
+		building.GetBounds(lo, hi);
+		if (hi[0] - lo[0] < 2.5 || hi[2] - lo[2] < 2.5 || hi[1] - lo[1] < 2.2)
+			return false;
+
+		m_iDoorTraces = 1600;
+		float floor = lo[1] + 0.35;
+		float top = Math.Min(hi[1] - 0.25, lo[1] + 5.5);
+
+		// doors, gates, broken windows: the wide openings, found with few traces
+		if (DoorWalk(world, building, lo, hi, floor, top, 0.75, 0.6))
+			return true;
+		// nothing wide: gaps as wide as the bird, at the price of a finer grid and an own budget
+		m_iDoorTraces = 2400;
+		return DoorWalk(world, building, lo, hi, floor, top, 0.25, 0.3);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Walks a grid of the given width over the four walls and takes the first opening the bird
+	//! fits through, from the ground up. False when the budget of traces runs dry
+	protected bool DoorWalk(BaseWorld world, IEntity building, vector lo, vector hi, float floor, float top, float alongStep, float yStep)
+	{
+		for (int side = 0; side < 4; side++)
+		{
+			// the wall plane and the way in, in the building's own axes
+			vector inward = Vector(1, 0, 0);
+			float plane = lo[0];
+			float alongMin = lo[2] + 0.3;
+			float alongMax = hi[2] - 0.3;
+			bool alongZ = true;
+			if (side == 1)
+			{
+				plane = hi[0];
+				inward = Vector(-1, 0, 0);
+			}
+			else if (side == 2)
+			{
+				plane = lo[2];
+				inward = Vector(0, 0, 1);
+				alongMin = lo[0] + 0.3;
+				alongMax = hi[0] - 0.3;
+				alongZ = false;
+			}
+			else if (side == 3)
+			{
+				plane = hi[2];
+				inward = Vector(0, 0, -1);
+				alongMin = lo[0] + 0.3;
+				alongMax = hi[0] - 0.3;
+				alongZ = false;
+			}
+			if (alongMax - alongMin < 0.3)
+				continue;
+
+			for (float y = floor; y < top; y += yStep)
+			{
+				for (float along = alongMin; along <= alongMax; along += alongStep)
+				{
+					if (m_iDoorTraces <= 0)
+						return false;
+					m_iDoorTraces--;
+					vector at = Vector(plane, y, along);
+					if (!alongZ)
+						at = Vector(along, y, plane);
+					if (DoorGap(world, building, inward, at, floor, top))
+						return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! An opening at one point of the wall: the bird fits through with its wings at this height,
+	//! and the band up and down measures how tall the opening is. Half a metre of clear height
+	//! is plenty for a swallow; the door takes the middle of the band
+	protected bool DoorGap(BaseWorld world, IEntity building, vector inward, vector at, float floor, float top)
+	{
+		// from outside the wall into the room, the same measure the bats of GRAD Zuhak take their rooms with
+		if (!Passes(world, building.CoordToParent(at - inward * 1.6), building.CoordToParent(at + inward * 2.8)))
+			return false;
+
+		float highProbe = at[1];
+		float lowProbe = at[1];
+		for (float up = at[1] + 0.2; up < top + 0.2 && up < at[1] + 1.4; up += 0.2)
+		{
+			m_iDoorTraces--;
+			if (!Passes(world, building.CoordToParent(at - inward * 1.6 + vector.Up * (up - at[1])), building.CoordToParent(at + inward * 2.8 + vector.Up * (up - at[1]))))
+				break;
+			highProbe = up;
+		}
+		for (float down = at[1] - 0.2; down > floor - 0.2 && down > at[1] - 1.4; down -= 0.2)
+		{
+			m_iDoorTraces--;
+			if (!Passes(world, building.CoordToParent(at - inward * 1.6 + vector.Up * (down - at[1])), building.CoordToParent(at + inward * 2.8 + vector.Up * (down - at[1]))))
+				break;
+			lowProbe = down;
+		}
+		if (highProbe - lowProbe < 0.2)
+			return false;
+
+		vector door = at;
+		door[1] = (highProbe + lowProbe) * 0.5;
+		m_vDoor = building.CoordToParent(door);
+		m_vDoorIn = building.VectorToParent(inward);
+		m_vDoorIn[1] = 0;
+		m_vDoorIn.Normalize();
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Nothing flies where a ball the size of the wings touches: the same measure the bats
+	//! of GRAD Zuhak take their rooms with. The opening must fit, not only the ray through it
+	protected bool Passes(BaseWorld world, vector from, vector to)
+	{
+		m_BallTrace.Start = from;
+		m_BallTrace.End = to;
+		m_BallTrace.Radius = 0.15;
+		m_BallTrace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+		m_BallTrace.LayerMask = EPhysicsLayerDefs.Projectile;
+		return world.TraceMove(m_BallTrace, null) >= 1;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void AddBarn(IEntity building)
+	{
+		GZ_BirdBarn barn = new GZ_BirdBarn();
+		vector lo, hi;
+		WorldBoundsOf(building, lo, hi);
+		barn.m_vLow = lo;
+		barn.m_vHigh = hi;
+		barn.m_vDoor = m_vDoor;
+		barn.m_vIn = m_vDoorIn;
+		m_aBarns.Insert(barn);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The world-space box of an entity, however it stands
+	protected void WorldBoundsOf(IEntity entity, out vector low, out vector high)
+	{
+		vector lo, hi;
+		entity.GetBounds(lo, hi);
+		vector first = entity.CoordToParent(lo);
+		low = first;
+		high = first;
+		for (int sx = 0; sx < 2; sx++)
+		{
+			for (int sy = 0; sy < 2; sy++)
+			{
+				for (int sz = 0; sz < 2; sz++)
+				{
+					vector corner = Vector(lo[0], lo[1], lo[2]);
+					if (sx == 1)
+						corner[0] = hi[0];
+					if (sy == 1)
+						corner[1] = hi[1];
+					if (sz == 1)
+						corner[2] = hi[2];
+					corner = entity.CoordToParent(corner);
+					if (corner[0] < low[0])
+						low[0] = corner[0];
+					if (corner[1] < low[1])
+						low[1] = corner[1];
+					if (corner[2] < low[2])
+						low[2] = corner[2];
+					if (corner[0] > high[0])
+						high[0] = corner[0];
+					if (corner[1] > high[1])
+						high[1] = corner[1];
+					if (corner[2] > high[2])
+						high[2] = corner[2];
+				}
+			}
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -391,7 +623,46 @@ class GZ_BirdNests
 					vector at = support.GetOrigin();
 					m_Rnd.SetSeed(1 + Math.AbsInt(at[0] * 31 + at[2] * 57 + at[1] * 7));
 					if (m_eMode == GZ_ENestMode.WALL_EAVE && Known(world, support))
+					{
 						m_iTry = maxTries;
+					}
+					m_bBarn = false;
+					if (m_eMode == GZ_ENestMode.WALL_EAVE)
+					{
+						// the way in, from the certain to the searched: a marker that says
+						// the wall is open, else a door panel of the prefab, else the wall
+						// walk, which only ruins need: their gaps have no parts
+						m_vDoor = vector.Zero;
+						m_vDoorIn = vector.Zero;
+						ScanBuilding(world, support);
+						if (m_MarkerOpening)
+						{
+							m_vDoor = WorldOf(m_MarkerOpening, vector.Zero);
+							m_vDoorIn = WorldDirOf(m_MarkerOpening, vector.Forward);
+						}
+						else if (m_DoorPanel)
+						{
+							DoorOf(support, m_DoorPanel);
+						}
+						else if (m_iTry < maxTries && RuinNamed(support))
+						{
+							FindDoor(world, support);
+						}
+						if (m_vDoor.LengthSq() > 0.01)
+						{
+							m_bBarn = true;
+							AddBarn(support);
+						}
+						// the nest-spot markers carry places; the search anchors the nest
+						// at each and only irons out the millimetres. With markers the
+						// random tries are not wanted: curated places are enough
+						foreach (IEntity marker : m_aMarkerNests)
+						{
+							MarkerNest(world, marker);
+						}
+						if (m_aMarkerNests.Count() > 0)
+							m_iTry = maxTries;
+					}
 				}
 			}
 
@@ -400,7 +671,12 @@ class GZ_BirdNests
 				m_iTry++;
 				GZ_NestSpot spot;
 				if (m_eMode == GZ_ENestMode.WALL_EAVE)
-					spot = Try(world, support);
+				{
+					if (m_bBarn && m_iTry % 2 == 0)
+						spot = Try(world, support, true);
+					else
+						spot = Try(world, support, false);
+				}
 				else if (m_eMode == GZ_ENestMode.LEDGE)
 					spot = TryLedge(world, support);
 				else if (m_eMode == GZ_ENestMode.TREE_POLE)
@@ -414,7 +690,6 @@ class GZ_BirdNests
 			if (support && m_iTry < maxTries)
 				return false;
 
-			if (support)
 				Choose(world, support);
 			m_iBuilding++;
 			m_iTry = 0;
@@ -829,6 +1104,9 @@ class GZ_BirdNests
 		if (!GZ_BirdNestPlaces.Get(house, spots))
 			return false;
 
+		// only places that suit count: a house that was looked at and holds nothing stays open
+		// for the random tries, and with them for the opening search
+		bool found = false;
 		foreach (GZ_NestSpot spot : spots)
 		{
 			spot.m_vPos = building.CoordToParent(spot.m_vPos);
@@ -843,8 +1121,9 @@ class GZ_BirdNests
 			if (spot.m_bCorner)
 				spot.m_fScore += 2;
 			m_aFound.Insert(spot);
+			found = true;
 		}
-		return true;
+		return found;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -971,7 +1250,7 @@ class GZ_BirdNests
 
 	//------------------------------------------------------------------------------------------------
 	//! One feel for a place: from outside to the wall, up to the roof, then the surroundings
-	GZ_NestSpot Try(BaseWorld world, IEntity building)
+	GZ_NestSpot Try(BaseWorld world, IEntity building, bool inside = false)
 	{
 		vector low, high;
 		building.GetBounds(low, high);
@@ -984,57 +1263,114 @@ class GZ_BirdNests
 		}
 
 		vector from, to;
-		float part = m_Rnd.RandFloat01();
-		if (m_Rnd.RandFloat01() < 0.4)
+		if (inside)
 		{
-			part *= 0.12;
+			// from the middle of the room onto one of the inner walls, high under the roof;
+			// a low shed has its beams lower than a barn, so the band bends with the ceiling
+			float partIn = m_Rnd.RandFloat01();
+			from[across] = Math.Lerp(low[across] + 1.2, high[across] - 1.2, partIn);
+			float underRoof = high[1] - 0.6;
+			float overFloor = Math.Min(low[1] + 2.4, underRoof - 0.8);
+			if (overFloor < low[1] + 1.1)
+				return null;
+			from[1] = Math.Lerp(overFloor, underRoof, m_Rnd.RandFloat01());
+			from[inwards] = (low[inwards] + high[inwards]) * 0.5;
+			to = from;
 			if (m_Rnd.RandFloat01() < 0.5)
-				part = 1 - part;
+				to[inwards] = low[inwards] + 0.1;
+			else
+				to[inwards] = high[inwards] - 0.1;
 		}
-		from[across] = Math.Lerp(low[across], high[across], part);
-		from[1] = Math.Lerp(low[1], high[1], m_Rnd.RandFloat01());
-		from[inwards] = low[inwards] - 0.5;
-		to = from;
-		to[inwards] = (low[inwards] + high[inwards]) * 0.5;
-		if (m_Rnd.RandFloat01() < 0.5)
-			from[inwards] = high[inwards] + 0.5;
+		else
+		{
+			float part = m_Rnd.RandFloat01();
+			if (m_Rnd.RandFloat01() < 0.4)
+			{
+				part *= 0.12;
+				if (m_Rnd.RandFloat01() < 0.5)
+					part = 1 - part;
+			}
+			from[across] = Math.Lerp(low[across], high[across], part);
+			from[1] = Math.Lerp(low[1], high[1], m_Rnd.RandFloatXY(0.55, 1.0));
+			from[inwards] = low[inwards] - 0.5;
+			to = from;
+			to[inwards] = (low[inwards] + high[inwards]) * 0.5;
+			if (m_Rnd.RandFloat01() < 0.5)
+				from[inwards] = high[inwards] + 0.5;
+		}
 		from = building.CoordToParent(from);
 		to = building.CoordToParent(to);
 		if (from[1] < world.GetSurfaceY(from[0], from[2]) + 1)
+		{
 			return null;
+		}
 
 		vector wall, normal;
-		if (!Hit(world, from, to, wall, normal) || Math.AbsFloat(normal[1]) > 0.2 || IsDoor(m_Trace.TraceEnt) || !IsTrue(m_Trace.TraceEnt))
+		if (!Hit(world, from, to, wall, normal) || Math.AbsFloat(normal[1]) > 0.2)
+		{
 			return null;
+		}
+		if (IsDoor(m_Trace.TraceEnt))
+		{
+			return null;
+		}
+		if (!IsTrue(m_Trace.TraceEnt))
+		{
+			return null;
+		}
 
 		vector away = normal;
 		away[1] = 0;
 		away.Normalize();
 		if (vector.Dot(away, from - to) < 0)
+		{
 			return null;
+		}
 
+		return TryFinish(world, wall, away, inside);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The checks from the wall point on: the shelter above, the reach from below, the beam
+	//! beside, and the entry lane in front. Shared by the random wall samples and by the
+	//! curated nest-spot markers
+	protected GZ_NestSpot TryFinish(BaseWorld world, vector wall, vector away, bool inside)
+	{
+		vector normal;
 		// the roof above
 		vector roof, down;
 		vector front = wall + away * (DEPTH * 0.6);
-		if (!Hit(world, front, front + vector.Up * 2, roof, down) || down[1] > -0.75 || !IsTrue(m_Trace.TraceEnt))
+		if (!Hit(world, front, front + vector.Up * 3, roof, down) || down[1] > -0.75 || !IsTrue(m_Trace.TraceEnt))
+		{
 			return null;
+		}
 
 		vector outer;
-		if (!Hit(world, wall + away * (DEPTH + 0.06), wall + away * (DEPTH + 0.06) + vector.Up * 2.1, outer, down) || Math.AbsFloat(outer[1] - roof[1]) > 0.08 || !IsTrue(m_Trace.TraceEnt))
+		if (!Hit(world, wall + away * (DEPTH + 0.06), wall + away * (DEPTH + 0.06) + vector.Up * 2.1, outer, down) || Math.AbsFloat(outer[1] - roof[1]) > 0.3 || !IsTrue(m_Trace.TraceEnt))
+		{
 			return null;
+		}
 
-		// out of reach, from the ground as from balconies and stairs
+		// out of reach, from the ground as from balconies and stairs; inside a building the
+		// ceiling sits lower, and nobody reaches up in a dark shed either
+		float reach = REACH;
+		if (inside)
+			reach = 1.2;
 		float level = Math.Min(roof[1], outer[1]) - m_Rnd.RandFloatXY(0.045, 0.075);
 		vector ground, up;
 		vector stand = wall + away * 0.45;
 		stand[1] = level - 0.05;
-		if (stand[1] < world.GetSurfaceY(stand[0], stand[2]) + REACH || Hit(world, stand, stand - vector.Up * REACH, ground, up))
+		if (stand[1] < world.GetSurfaceY(stand[0], stand[2]) + reach || Hit(world, stand, stand - vector.Up * reach, ground, up))
+		{
 			return null;
+		}
 
 		vector side = vector.Up * away;
 		vector rim;
 		if (!Wall(world, front, away, level, rim))
+		{
 			return null;
+		}
 
 		GZ_NestSpot spot = new GZ_NestSpot();
 		spot.m_bWall = true;
@@ -1048,7 +1384,10 @@ class GZ_BirdNests
 			vector further = beside + away * 0.16;
 			vector end;
 			if (!Hit(world, further, further + side * (sign * 0.55), end, normal))
-				return null;
+			{
+				// not a returning corner, only a thin edge beside: no bonus, but no reason to leave
+				continue;
+			}
 
 			spot.m_bCorner = true;
 			spot.m_vFree = side * (-1 * sign);
@@ -1061,13 +1400,19 @@ class GZ_BirdNests
 		foreach (float shift : WALL_SHIFTS)
 		{
 			vector place = rim + side * (shift * WIDTH) + away * (DEPTH * 0.6);
-			if (!Wall(world, place, away, level, lower) || Math.AbsFloat(vector.Dot(lower - rim, away)) > 0.012)
+			if (!Wall(world, place, away, level, lower) || Math.AbsFloat(vector.Dot(lower - rim, away)) > 0.06)
+			{
 				return null;
-			if (!Wall(world, place, away, level - HEIGHT, lower) || Math.AbsFloat(vector.Dot(lower - rim, away)) > 0.015)
+			}
+			if (!Wall(world, place, away, level - HEIGHT, lower) || Math.AbsFloat(vector.Dot(lower - rim, away)) > 0.06)
+			{
 				return null;
+			}
 			place[1] = level - 0.02;
 			if (!Hit(world, place, place + vector.Up * 0.16, roof, down) || !IsTrue(m_Trace.TraceEnt))
+			{
 				return null;
+			}
 		}
 
 		for (float way = -1; way < 2; way += 2)
@@ -1075,24 +1420,40 @@ class GZ_BirdNests
 			if (spot.m_bCorner && vector.Dot(spot.m_vFree, side) * way < 0)
 				continue;
 
-			vector next = rim + side * (way * 0.35) + away * (DEPTH * 0.6) - vector.Up * 0.03;
+			vector next = rim + side * (way * 0.22) + away * (DEPTH * 0.6) - vector.Up * 0.03;
 			if (!Hit(world, next, next + vector.Up * 0.25, roof, down) || !IsTrue(m_Trace.TraceEnt))
-				return null;
+			{
+				// the roof does not continue on this side of the nest: it still shelters the spot itself
+				continue;
+			}
 			spot.m_sRoof = m_Trace.TraceEnt.GetVObject().GetResourceName();
 			next = rim + away * (DEPTH * 0.6) + vector.Up * 0.01;
 			if (Hit(world, next, next + side * (way * WIDTH * 0.62), other, normal))
+			{
 				return null;
+			}
 		}
 
 		vector entry = rim + away * (DEPTH + 0.03) - vector.Up * 0.03;
 		if (Hit(world, entry, entry + away * 0.7, other, normal))
+		{
 			return null;
+		}
 
-		spot.m_vPos = rim;
+		// flush against the wall: a touch inside it beats a visible gap in front, and too deep does no harm
+		spot.m_vPos = rim - away * 0.03;
 		spot.m_vOut = away;
 		spot.m_fScore = 1 + m_Rnd.RandFloat01();
 		if (spot.m_bCorner)
 			spot.m_fScore += 2;
+		if (inside)
+		{
+			// inside a barn: reached through the opening, and worth more than a place in the weather
+			spot.m_bInterior = true;
+			spot.m_vDoor = m_vDoor;
+			spot.m_vDoorIn = m_vDoorIn;
+			spot.m_fScore += 1;
+		}
 		return spot;
 	}
 
@@ -1116,6 +1477,157 @@ class GZ_BirdNests
 	protected bool IsDoor(IEntity entity)
 	{
 		return entity && (entity.FindComponent(DoorComponent) || entity.FindComponent(BaseSlotComponent));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A point given in an entity's own frame, carried up every parent to the world: markers
+	//! and door panels hang inside the building's prefab, and the building stands rotated
+	protected vector WorldOf(IEntity entity, vector local)
+	{
+		vector pos = entity.CoordToParent(local);
+		IEntity parent = entity.GetParent();
+		while (parent)
+		{
+			pos = parent.CoordToParent(pos);
+			parent = parent.GetParent();
+		}
+		return pos;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A direction given in an entity's own frame, carried up every parent to the world
+	protected vector WorldDirOf(IEntity entity, vector local)
+	{
+		vector dir = entity.VectorToParent(local);
+		IEntity parent = entity.GetParent();
+		while (parent)
+		{
+			dir = parent.VectorToParent(dir);
+			parent = parent.GetParent();
+		}
+		return dir;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One sweep of the sphere around the building: nest-spot markers, always-open wall
+	//! markers, and door panels of the prefab. No traces, no names, one query per building
+	protected void ScanBuilding(BaseWorld world, IEntity building)
+	{
+		m_aMarkerNests.Clear();
+		m_MarkerOpening = null;
+		m_DoorPanel = null;
+		m_fOpeningDist = 1000000000.0;
+		m_fDoorDist = 1000000000.0;
+
+		vector lo, hi;
+		building.GetBounds(lo, hi);
+		m_vScanCentre = WorldOf(building, (lo + hi) * 0.5);
+		float reach = Math.Sqrt((hi[0] - lo[0]) * (hi[0] - lo[0]) + (hi[2] - lo[2]) * (hi[2] - lo[2])) * 0.5 + 2;
+		world.QueryEntitiesBySphere(m_vScanCentre, reach, CollectMarkers, null, EQueryEntitiesFlags.ALL);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Keeps the nearest always-open wall marker, every nest-spot marker, and the door panel
+	//! nearest to the building's centre, so a neighbour's door on a tightly packed lot loses
+	protected bool CollectMarkers(IEntity entity)
+	{
+		if (GZ_BirdWallOpening.Cast(entity))
+		{
+			float dist = vector.DistanceSq(WorldOf(entity, vector.Zero), m_vScanCentre);
+			if (dist < m_fOpeningDist)
+			{
+				m_fOpeningDist = dist;
+				m_MarkerOpening = entity;
+			}
+		}
+		else if (GZ_BirdNestSpot.Cast(entity))
+		{
+			m_aMarkerNests.Insert(entity);
+		}
+		else if (entity.FindComponent(DoorComponent))
+		{
+			float dist = vector.DistanceSq(WorldOf(entity, vector.Zero), m_vScanCentre);
+			if (dist < m_fDoorDist)
+			{
+				m_fDoorDist = dist;
+				m_DoorPanel = entity;
+			}
+		}
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A door panel of the prefab stands for the way in: the door is the panel's centre, the
+	//! way in points at the building's centre. Whether the door stands open the birds judge
+	//! live, on every flight through the gap, so a closed door stays closed
+	protected void DoorOf(IEntity building, IEntity panel)
+	{
+		vector lo, hi;
+		panel.GetBounds(lo, hi);
+		m_vDoor = WorldOf(panel, (lo + hi) * 0.5);
+
+		vector blo, bhi;
+		building.GetBounds(blo, bhi);
+		vector inward = WorldOf(building, (blo + bhi) * 0.5) - m_vDoor;
+		inward[1] = 0;
+		if (inward.LengthSq() < 0.01)
+		{
+			return;
+		}
+		inward.Normalize();
+		m_vDoorIn = inward;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool RuinNamed(IEntity building)
+	{
+		string name = EntityNameOf(building);
+		foreach (string key : RUIN_NAMES)
+		{
+			if (name.Contains(key))
+				return true;
+		}
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A curated nest spot: the marker says which wall, the algorithm irons out the
+	//! millimetres. Snapped onto the wall, the place goes through the same shelter, reach
+	//! and beam checks as any randomly found one, and is worth more: somebody chose it
+	protected void MarkerNest(BaseWorld world, IEntity marker)
+	{
+		vector wall = WorldOf(marker, vector.Zero);
+		vector away = WorldDirOf(marker, vector.Forward);
+		away[1] = 0;
+		if (away.LengthSq() < 0.001)
+		{
+			away = vector.Forward;
+		}
+		away.Normalize();
+
+		// onto the wall behind the marker, whatever the placement in the editor drifted to
+		vector pos, normal;
+		if (!Hit(world, wall + away * 0.5, wall + away * 0.5 - away * 1.0, pos, normal) || Math.AbsFloat(normal[1]) > 0.2)
+		{
+			return;
+		}
+		normal[1] = 0;
+		normal.Normalize();
+		if (vector.Dot(normal, away) < 0.5)
+		{
+			return;
+		}
+		wall = pos;
+		away = normal;
+
+		vector door, inward;
+		bool inside = DoorOut(wall + away * 0.5, door, inward);
+		GZ_NestSpot spot = TryFinish(world, wall, away, inside);
+		if (spot)
+		{
+			spot.m_fScore += 3;
+			m_aFound.Insert(spot);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------

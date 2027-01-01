@@ -76,7 +76,8 @@ enum GZ_EBirdHabit
 	SENTRY = 256,       // one of them keeps watch while the others feed
 	CONTOUR = 512,      // soars along the slopes, close to the ground
 	BONES = 1024,       // lets bones fall from high up to break them
-	PREY = 2048         // flees from birds of prey
+	PREY = 2048,         // flees from birds of prey
+	MOB_PEOPLE = 4096    // comes back at whoever attacks them and wounds him, and only keeps away when too many of their own have died
 }
 
 //! Something a bird does in the air for a few seconds
@@ -91,7 +92,9 @@ enum GZ_EBirdStunt
 	BACK,
 	MOB,
 	CARRY,
-	NEST
+	NEST,
+	MOB_PERSON,
+	CURIOS              // flies to a curiosity marker, looks at the spot in flight or landed, and flies on without a nest
 }
 
 //! One bird of a flock
@@ -115,12 +118,18 @@ class GZ_FlockBird
 	vector m_vUp;
 	vector m_vSpot;         // where it sits or is going to land
 	vector m_vLaunch;
+	bool m_bWallLaunch;     // the takeoff comes from a wall nest: the climb stays flat, the eave sits right above
+	bool m_bLeaveDoor;      // the bird knows the way out of the building it starts in, from its own nest or its visit
+	vector m_vLeaveDoor;     // that way: the middle of the opening
+	vector m_vLeaveDoorIn;   // from the opening into the building, level
 	float m_fFright = -1000;                // clock time of its last fright, only the server knows it
 	vector m_vFlee;
 	vector m_vAvoid;
 	vector m_vStart;        // touchdown curve
 	vector m_vStartVel;
 	float m_fAvoid;
+	vector m_vAvoidAt;   // where the probe hit: landing tells the seat apart from a wall before it
+	bool m_bInside;      // the probe starts in geometry: logged once per slip-in
 	float m_fThink;
 	float m_fTime;          // time in the present state
 	float m_fTimer = -1;    // countdown to the take-off, -1 = none
@@ -170,6 +179,8 @@ class GZ_FlockBird
 	bool m_bTerrain;        // stands on the terrain, not on a roof
 	float m_fStay;          // own rhythm: time left here
 	float m_fDropping;      // s until the next dropping
+	vector m_vTraceFrom;   // where the flight path trace drew its last line to
+	bool m_bTraceOn;       // the trace follows it: set fresh at every take-off
 	vector m_vHeadWant;     // degrees a sitting bird holds its head: up, tilted, to the side
 	float m_fAir;           // own rhythm: time in the air until it looks for a place
 	GZ_EBirdAct m_eAct;
@@ -228,6 +239,8 @@ class GZ_FlockBird
 	float m_fDown = 2;      // length of this touchdown
 	float m_fSink;          // m, how deep it lies in the dust
 	float m_fDodge;         // clock time until which it has had enough
+	float m_fMobHit;         // clock time of its last strike at him
+	float m_fMobCall;        // clock time until which this bird has screeched enough
 	bool m_bAlert;          // has seen somebody and stretches its neck
 	// small movements in flight
 	float m_fGlance;        // s until it looks somewhere else
@@ -346,8 +359,14 @@ class GZ_BirdFlock : GenericEntity
 	[Attribute("0", UIWidgets.Slider, "Average time between two calls of the whole group (s), 0 = silent", "0 300 5", category: "Kind")]
 	protected float m_fCallPause;
 
-	[Attribute("0", UIWidgets.Flags, "What is typical for this kind. COURT: struts, bows, display flight. TUMBLE: rolling flight. PLUNGE: drops with closed wings. STRIKE: comes down on prey. SALLY: from the wire to the ground and back. MOB: chases birds of prey. SKIM: hunts close above the ground. DUST: dust baths. SENTRY: one keeps watch. CONTOUR: soars along the slopes. BONES: drops bones. PREY: flees from birds of prey", "", ParamEnumArray.FromEnum(GZ_EBirdHabit), category: "Kind")]
+	[Attribute("0", UIWidgets.Flags, "What is typical for this kind. COURT: struts, bows, display flight. TUMBLE: rolling flight. PLUNGE: drops with closed wings. STRIKE: comes down on prey. SALLY: from the wire to the ground and back. MOB: chases birds of prey. MOB_PEOPLE: comes back at whoever attacks them and wounds him. SKIM: hunts close above the ground. DUST: dust baths. SENTRY: one keeps watch. CONTOUR: soars along the slopes. BONES: drops bones. PREY: flees from birds of prey", "", ParamEnumArray.FromEnum(GZ_EBirdHabit), category: "Kind")]
 	protected GZ_EBirdHabit m_eHabits;
+
+	[Attribute("2", UIWidgets.Slider, "How many of them somebody may kill before they give up on him and stay away (MOB_PEOPLE)", "0 10 1", category: "Kind")]
+	protected int m_iMobPatience;
+
+	[Attribute("5", UIWidgets.Slider, "How much one close strike of theirs hurts him (HP), 0 = they only screech (MOB_PEOPLE)", "0 25 0.5", category: "Kind")]
+	protected float m_fMobDamage;
 
 	[Attribute("1", UIWidgets.Slider, "How strongly and how often it flicks its tail", "0 3 0.1", category: "Kind")]
 	protected float m_fTailFlick;
@@ -385,8 +404,14 @@ class GZ_BirdFlock : GenericEntity
 	[Attribute("0", UIWidgets.Slider, "How often a bird settles on top of a power pole", "0 1 0.05", category: "Perches")]
 	protected float m_fPoleShare;
 
+	[Attribute("0.9", UIWidgets.Slider, "How strongly a high seat is preferred over the ground: a wire, then a pole, is tried with at least this chance when one is near. Ground birds (RUNNER) never leave the ground. 0 = only the wire and pole shares apply", "0 1 0.05", category: "Perches")]
+	protected float m_fHighShare;
+
 	[Attribute("90", UIWidgets.Slider, "Powerlines and poles are used up to this distance from home (m)", "10 400 5", category: "Perches")]
 	protected float m_fPerchRadius;
+
+	[Attribute("0", UIWidgets.CheckBox, "Draws a debug sphere on every seat the search knows: magenta on wires, orange on lanterns and poles, cyan on roofs. For testing: whatever has no sphere is not found", category: "Perches")]
+	protected bool m_bMarkSpots;
 
 	[Attribute("0.3", UIWidgets.Slider, "Distance between birds that sit side by side on a wire (m)", "0.1 3 0.05", category: "Perches")]
 	protected float m_fPerchGap;
@@ -516,6 +541,10 @@ class GZ_BirdFlock : GenericEntity
 
 	[Attribute("0", UIWidgets.CheckBox, "Show goal, courses and landing spots", category: "Test")]
 	protected bool m_bDraw;
+
+	//! The follow cam has no attribute any more: the Game Master starts and stops it from the
+	//! context menu ("Bird follow cam"), Q and E jump to the previous or next bird
+	protected bool m_bFollowCam;
 
 	[Attribute("1", UIWidgets.CheckBox, "Bullets, explosions, vehicles and rotors hit these birds", category: "Hits")]
 	protected bool m_bHits;
@@ -649,6 +678,53 @@ class GZ_BirdFlock : GenericEntity
 	static int s_iPerfNestMs;
 	static int s_iPerfFrameCalls;
 
+	// The flying birds of one flock, filled by FillFlyingSample for the behaviour
+	// tests (GZ_BirdBehaviourTests): positions, wing scales and states
+	static ref array<vector> s_aSamplePos = {};
+	static ref array<float> s_aSampleScale = {};
+	static ref array<int> s_aSampleState = {};
+
+	//------------------------------------------------------------------------------------------------
+	static int GetFlockCount()
+	{
+		if (!s_aFlocks)
+			return 0;
+		return s_aFlocks.Count();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static GZ_BirdFlock GetFlock(int index)
+	{
+		if (!s_aFlocks || index < 0 || index >= s_aFlocks.Count())
+			return null;
+		return s_aFlocks[index];
+	}
+
+	//------------------------------------------------------------------------------------------------
+	int GetSpecies()
+	{
+		return m_iSpecies;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The flying birds of this flock for the behaviour tests: read the static sample
+	//! lists right after this call, they are filled per flock
+	int FillFlyingSample()
+	{
+		s_aSamplePos.Clear();
+		s_aSampleScale.Clear();
+		s_aSampleState.Clear();
+		foreach (GZ_FlockBird bird : m_aBirds)
+		{
+			if (bird.m_eState != GZ_EBirdState.FLY && bird.m_eState != GZ_EBirdState.TAKEOFF)
+				continue;
+			s_aSamplePos.Insert(bird.m_vPos);
+			s_aSampleScale.Insert(bird.m_fScale);
+			s_aSampleState.Insert(bird.m_eState);
+		}
+		return s_aSamplePos.Count();
+	}
+
 	//------------------------------------------------------------------------------------------------
 	static void ResetPerfCounters()
 	{
@@ -769,6 +845,8 @@ class GZ_BirdFlock : GenericEntity
 	protected ref Resource m_OtherSitResource;
 	protected VObject m_OtherFlyObject;
 	protected ref TraceParam m_Trace = new TraceParam();
+	protected ref TraceSphere m_BallTrace = new TraceSphere();	// ways with the wings, like the bats of GRAD Zuhak
+	protected ref TraceSphere m_WallTrace = new TraceSphere();	// the wall probe flies as a ball, like the body itself: a thin ray threads gaps the wings would not fit through
 	protected SoundComponent m_Sound;
 	protected SignalsManagerComponent m_Signals;
 	protected int m_iFlyingSignal = -1;
@@ -788,13 +866,58 @@ class GZ_BirdFlock : GenericEntity
 	protected float m_fLastBigRattle = -1000;
 	protected vector m_vHome;
 	protected vector m_vLandCentre;
+	protected int m_iSpecies;               // the kind of this flock, one bit of GZ_EBirdSpecies, for the curiosity markers
 	protected ref array<GZ_BirdWire> m_aWires = {};
 	protected ref GZ_BirdNests m_Nests;
 	protected ref array<GZ_BirdPole> m_aPoles = {};
+	protected ref array<IEntity> m_aRoofBuildings = {};   // houses around, seen by the last scan
+	protected ref array<vector> m_aRoofs = {};            // seats on their roofs
+	protected ref array<ref Shape> m_aSpotMarks = {};       // the debug spheres of m_bMarkSpots
+
+	// the flight path trace of the config module
+	protected static const int TRACE_CLEAR = 0xFF78C8FF;   // light blue: the way through the open
+	protected static const int TRACE_HIT = 0xFFFF3C3C;     // red: the way through an object
+	protected static const int TRACE_MAX = 4000;            // segments per flock, whatever the lifetime says
+	protected static const int TRACE_SLICES = 5;            // the flock is traced in slices: the same cadence per bird, a fifth of the spike per frame
+	protected static const int TRACE_TICK_MS = 100;         // five of these make the half second every bird keeps
+	protected ref array<ref Shape> m_aTrace = {};          // the flight path lines of the trace
+	protected int m_iTraceCursor;                           // which slice of the flock the next trace tick looks at
+	protected CameraBase m_FollowCam;                     // the camera of m_bFollowCam, on the machine with the screen
+	protected CameraBase m_PrevCam;                       // what the player looked through before
+	protected SCR_ManualCamera m_EditorCam;               // the GM editor camera while we ride it
+	protected vector m_vEditorCamSave[4];                 // where that camera stood before we moved it
+	protected ref array<ref DebugTextScreenSpace> m_aFollowHud = {};  // its table in the corner
+	protected int m_iFollowBird = -1;                     // which bird it follows
+	protected float m_fFollowYaw;                         // where the seat stands around the bird, radians
+	protected float m_fFollowPitch;                       // how high the seat sits above the bird, radians
+	protected float m_fFollowDist = 3;                    // how far the seat stands from the bird, metres
+	protected float m_fFollowDistTarget = 3;             // where the wheel wants that distance to glide to
+	protected string m_sFollowContext;                   // the editor camera's input context, for the mouse drag
+	protected bool m_bFollowKeys;                         // whether the Q/E listeners hang in the input manager
+	protected float m_fFollowKeyDelay;                   // cooldown, so a held Q or E jumps one bird at a time
 	protected bool m_bWireRound;            // the flock sits on wires this time
 	protected GZ_BirdWire m_RoundWire;
+	protected int m_iScanSeen;              // cable entities the last world scan saw
+	// m_bLog debug of one round: where the birds sat, and why a wire was not taken
+	protected int m_iSeatWire;
+	protected int m_iSeatPole;
+	protected int m_iSeatRoof;
+	protected int m_iSeatNest;
+	protected int m_iSeatGround;
+	protected int m_iWireTryGone;
+	protected int m_iWireTryMid;
+	protected int m_iWireTryBusy;
+	protected int m_iWireTryCam;
+	protected int m_iWireTryUp;
+	protected int m_iWireTryOk;
 	protected bool m_bFootHit;
 	protected float m_fCallWait;
+
+	//! Colours of the m_bMarkSpots debug spheres, one per kind of seat
+	static const int MARK_WIRE = 0xFFFF00FF;   // magenta
+	static const int MARK_POLE = 0xFFFF8000;   // orange
+	static const int MARK_ROOF = 0xFF00FFFF;   // cyan
+
 	protected float m_fFeastNoise;                  // time of the next noise at a body
 	protected int m_iFrame;
 	protected float m_fTraceWait;
@@ -848,6 +971,12 @@ class GZ_BirdFlock : GenericEntity
 	[RplProp(onRplName: "OnGMConfigChanged")]
 	protected int m_iGMOwnRhythm = -1;
 
+	[RplProp(onRplName: "OnGMConfigChanged")]
+	protected int m_iGMMarkSpots = -1;
+
+	[RplProp(onRplName: "OnGMConfigChanged")]
+	protected int m_iGMLog = -1;
+
 	//------------------------------------------------------------------------------------------------
 	int GetBirdCount() { return m_iCount; }
 	float GetRoamRadius() { return m_fRoam; }
@@ -857,6 +986,8 @@ class GZ_BirdFlock : GenericEntity
 	float GetCallPause() { return m_fCallPause; }
 	int GetFlightStyle() { return m_eStyle; }
 	bool GetOwnRhythm() { return m_bOwnRhythm; }
+	bool GetMarkSpots() { return m_bMarkSpots; }
+	bool GetLog() { return m_bLog; }
 
 	//------------------------------------------------------------------------------------------------
 	void SetBirdCount(int count)
@@ -926,6 +1057,28 @@ class GZ_BirdFlock : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
+	void SetMarkSpots(bool mark)
+	{
+		if (mark)
+			m_iGMMarkSpots = 1;
+		else
+			m_iGMMarkSpots = 0;
+		Replication.BumpMe();
+		OnGMConfigChanged();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void SetLog(bool log)
+	{
+		if (log)
+			m_iGMLog = 1;
+		else
+			m_iGMLog = 0;
+		Replication.BumpMe();
+		OnGMConfigChanged();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Applies replicated Game Master parameter changes locally on all clients (and server preview)
 	protected void OnGMConfigChanged()
 	{
@@ -946,6 +1099,22 @@ class GZ_BirdFlock : GenericEntity
 			m_eStyle = m_iGMStyle;
 		if (m_iGMOwnRhythm >= 0)
 			m_bOwnRhythm = m_iGMOwnRhythm > 0;
+
+		// Game Master seat markers, per machine: spawn or remove them right away
+		if (m_iGMMarkSpots >= 0)
+		{
+			bool mark = m_iGMMarkSpots > 0;
+			if (m_bMarkSpots != mark)
+			{
+				m_bMarkSpots = mark;
+				if (m_bShown)
+					MarkSpots();
+			}
+		}
+
+		// Game Master logging of the flock, per machine
+		if (m_iGMLog >= 0)
+			m_bLog = m_iGMLog > 0;
 
 		if (!m_bShown)
 			return;
@@ -986,6 +1155,15 @@ class GZ_BirdFlock : GenericEntity
 	protected float m_fPersonDist;
 	protected float m_fCarrionWait;
 	protected float m_fRaptorWait;
+	protected int m_iMobDeaths;             // how many of their own one and the same somebody has killed
+	protected float m_fMobGrudge;           // clock time until which the deaths add up
+	protected float m_fMobWait;             // clock time until which no new ones go at him
+	protected float m_fMobShot = -1000;     // clock time of the last shot that scattered the ones that mob him
+	protected int m_iMobWho;                // player number of the person they mob, 0 = one of the people
+	protected vector m_vMobAt;              // where they last saw him
+	protected static const float MOB_GRUDGE = 300;   // s until deaths from long ago no longer count
+	protected static const float MOB_SHOT_SCARED = 8;   // s they stay off him after a shot rings out
+	protected static const float MOB_CALL_REACH = 80;   // m within which a mobbing bird is heard calling on the way
 	protected float m_fAlertWait;
 	protected IEntity m_Bone;
 	protected ref array<IEntity> m_aSpare = {};             // tiny models inside birds near the camera, see SpareModels
@@ -1040,6 +1218,22 @@ class GZ_BirdFlock : GenericEntity
 
 		// a closing world removes the birds itself
 		BaseWorld world = GetWorld();
+
+		// a deleted flock must not leave the GM editor camera without input, so the ride ends here
+		if (m_bFollowCam || m_FollowCam || m_EditorCam)
+		{
+			if (world && !world.IsDestroying())
+				StopFollowCam();
+			else
+			{
+				// a closing world takes the cameras and the keys with it, so no calls here
+				m_EditorCam = null;
+				m_FollowCam = null;
+				m_PrevCam = null;
+				m_aFollowHud.Clear();
+			}
+		}
+
 		if (world && !world.IsDestroying())
 		{
 			if (m_Nests)
@@ -1061,8 +1255,14 @@ class GZ_BirdFlock : GenericEntity
 
 		m_Rpl = RplComponent.Cast(FindComponent(RplComponent));
 		m_bMaster = !m_Rpl || Replication.IsServer();
+
+		// the flight path trace of the config module, one look at every step: every flock
+		// starts at its own scattered moment, no two of them trace in the same frame
+		GetGame().GetCallqueue().CallLater(TraceBegin, Math.Round(m_Rnd.RandFloatXY(60, 500)), false);
 		m_vHome = GetOrigin();
 		m_vLandCentre = m_vHome;
+		if (GetPrefabData())
+			m_iSpecies = GZ_BirdCuriosity.SpeciesOf(GetPrefabData().GetPrefabName());
 		m_iUsedSeed = m_iSeed;
 		if (m_iUsedSeed == 0)
 		{
@@ -1097,7 +1297,7 @@ class GZ_BirdFlock : GenericEntity
 		foreach (GZ_BirdFlock flock : s_aFlocks)
 		{
 			if (flock && flock.m_bShown)
-				flock.Fright(pos, flock.m_fShotRadius, "shot");
+				flock.Fright(pos, flock.m_fShotRadius, "shot", -1, false, true);
 		}
 	}
 
@@ -1117,27 +1317,27 @@ class GZ_BirdFlock : GenericEntity
 	//! A projectile has flown from one place to the other
 	//! \param energy  J
 	//! \param ours  fired by the player at this machine
-	static void TestShot(vector from, vector to, float energy, bool ours)
+	static void TestShot(vector from, vector to, float energy, bool ours, IEntity shooter)
 	{
 		foreach (GZ_BirdFlock flock : s_aFlocks)
 		{
 			if (flock && flock.IsNear(from, to, 0))
-				flock.Shot(from, to, energy, ours);
+				flock.Shot(from, to, energy, ours, shooter);
 		}
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! An explosion. Closer than radius birds are torn up, up to twice as far away killed, up to four times hurt if nothing is in between
-	static void TestBlast(vector pos, float radius)
+	static void TestBlast(vector pos, float radius, IEntity shooter)
 	{
 		foreach (GZ_BirdFlock flock : s_aFlocks)
 		{
 			if (!flock || !flock.m_bMaster)
 				continue;
 			if (flock.IsNear(pos, pos, radius * 4))
-				flock.Blast(pos, radius);
+				flock.Blast(pos, radius, shooter);
 			if (flock.m_bShown)
-				flock.Fright(pos, Math.Max(flock.m_fShotRadius, 60), "explosion");
+				flock.Fright(pos, Math.Max(flock.m_fShotRadius, 60), "explosion", -1, false, true);
 		}
 	}
 
@@ -1166,14 +1366,14 @@ class GZ_BirdFlock : GenericEntity
 
 	//------------------------------------------------------------------------------------------------
 	//! Server: a player has hit this bird. His machine has decided it, there the bird was where he saw it
-	void HitByPlayer(int id, int hit, vector way)
+	void HitByPlayer(int id, int hit, vector way, IEntity shooter = null)
 	{
 		GZ_FlockBird bird = ById(id);
 		if (!m_bMaster || !m_bShown || !m_bHits || !bird)
 			return;
 		if (way.LengthSq() > 0.01)
 			way.Normalize();
-		Strike(bird, Math.ClampInt(hit, GZ_EBirdHit.BUMP, GZ_EBirdHit.BURST), way, 4, true);
+		Strike(bird, Math.ClampInt(hit, GZ_EBirdHit.BUMP, GZ_EBirdHit.BURST), way, 4, true, shooter);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -1285,7 +1485,7 @@ class GZ_BirdFlock : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void Shot(vector from, vector to, float energy, bool ours)
+	protected void Shot(vector from, vector to, float energy, bool ours, IEntity shooter)
 	{
 		for (int i = m_aBirds.Count() - 1; i >= 0; i--)
 		{
@@ -1315,12 +1515,12 @@ class GZ_BirdFlock : GenericEntity
 					continue;
 				me.GZ_TellBirdHit(m_Rpl.Id(), bird.m_iId, hit, way);
 			}
-			Strike(bird, hit, way, 4, true);
+			Strike(bird, hit, way, 4, true, shooter);
 		}
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void Blast(vector pos, float radius)
+	protected void Blast(vector pos, float radius, IEntity shooter)
 	{
 		// a shell may have dug itself in before it goes off
 		vector centre = pos + vector.Up * 0.3;
@@ -1351,7 +1551,7 @@ class GZ_BirdFlock : GenericEntity
 				hit = GZ_EBirdHit.KILL;
 			vector way = middle - pos + vector.Up * 0.5;
 			way.Normalize();
-			Strike(bird, hit, way, 12 * (1 - dist / (radius * 4)), true);
+			Strike(bird, hit, way, 12 * (1 - dist / (radius * 4)), true, shooter);
 		}
 	}
 
@@ -1446,7 +1646,7 @@ class GZ_BirdFlock : GenericEntity
 	//! \param way  direction it is pushed to
 	//! \param speed  m/s it is pushed with
 	//! \param alarm  the others take fright
-	protected void Strike(GZ_FlockBird bird, GZ_EBirdHit hit, vector way, float speed, bool alarm)
+	protected void Strike(GZ_FlockBird bird, GZ_EBirdHit hit, vector way, float speed, bool alarm, IEntity shooter = null)
 	{
 		if (!bird || bird.m_bGone || hit == GZ_EBirdHit.BUMP && m_fClock < bird.m_fUnhurt)
 			return;
@@ -1525,6 +1725,14 @@ class GZ_BirdFlock : GenericEntity
 			if (flock && flock.m_bShown)
 				flock.Fright(pos, 30, "hit");
 		}
+
+		// MOB_PEOPLE: they know who has attacked them, and go at him
+		if (!Has(GZ_EBirdHabit.MOB_PEOPLE))
+			return;
+		if (hit == GZ_EBirdHit.KILL || hit == GZ_EBirdHit.BURST)
+			MobDead(shooter, pos);
+		else
+			MobAngry(shooter, pos);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -1580,8 +1788,6 @@ class GZ_BirdFlock : GenericEntity
 		vector want = (course * (m_fCruise * 1.7) - bird.m_vVel) * 1.6 + side * (Math.Sin(beat) * 15 + Math.Sin(beat * 0.43) * 8);
 		want[1] = Math.Clamp((bird.m_fGround + Math.Max(m_fMinHeight * 0.5, 4) - bird.m_vPos[1]) * 0.8, -4, 6) - bird.m_vVel[1] * 0.9 + Math.Sin(beat * 1.37) * 6;
 		want = Limit(want, m_fMaxTurn + 9);
-		if (bird.m_fAvoid > 0)
-			want = want + bird.m_vAvoid;
 		return want;
 	}
 
@@ -1639,10 +1845,14 @@ class GZ_BirdFlock : GenericEntity
 	//! Frightens the birds within radius of pos. Those on the ground take the others with them. Only the server does this, the others hear of it.
 	//! \param high  radius for birds that sit well above pos. -1 = the same, 0 = they stay
 	//! \param flat  the height counts little for sitting birds: somebody runs or drives below them
-	void Fright(vector pos, float radius, string reason, float high = -1, bool flat = false)
+	//! \param mobToo  a shot or an explosion: the ones that mob a person break off, see MobScared
+	void Fright(vector pos, float radius, string reason, float high = -1, bool flat = false, bool mobToo = false)
 	{
 		if (!m_bMaster || Math.Max(radius, high) <= 0 || m_aBirds.IsEmpty())
 			return;
+
+		if (mobToo)
+			MobScared(pos, Math.Max(radius, high));
 
 		float nearest = 100000;
 		bool news;
@@ -1795,14 +2005,17 @@ class GZ_BirdFlock : GenericEntity
 				CheckCarrion();
 			if (Has(GZ_EBirdHabit.MOB) && m_bMaster)
 				CheckRaptors();
+			if (Has(GZ_EBirdHabit.MOB_PEOPLE) && m_bMaster)
+				CheckMobPeople();
 		}
 		m_iFrame++;
 		FindCentre();
 		m_fTraceWait -= dt;
 		if (m_fTraceWait <= 0)
 		{
-			// every bird about four times a second
-			m_fTraceWait = 0.25 / Math.Max(m_aBirds.Count(), 1);
+			// every bird about six times a second: a fast bird crosses three metres
+			// between two probes, and the sixth of a second closes most of that gap
+			m_fTraceWait = 0.15 / Math.Max(m_aBirds.Count(), 1);
 			LookAhead();
 		}
 		if (!System.IsConsoleApp())
@@ -1833,6 +2046,9 @@ class GZ_BirdFlock : GenericEntity
 
 		if (m_bDraw)
 			Draw();
+
+		if (m_bFollowCam || m_FollowCam || m_EditorCam)
+			FollowCam(dt);
 
 		if (m_bLog)
 			LogState(dt, started);
@@ -1892,12 +2108,37 @@ class GZ_BirdFlock : GenericEntity
 
 		if (round != m_iRound)
 		{
+			// m_bLog: what the birds did in the round that just ended
+			if (m_bLog && m_bShown && m_iSeatWire + m_iSeatPole + m_iSeatRoof + m_iSeatNest + m_iSeatGround > 0)
+			{
+				Print(string.Format("[GZ_BirdFlock] round %1 over, wire round %2: wire %3, pole %4, roof %5, nest %6, ground %7",
+					m_iRound, m_bWireRound, m_iSeatWire, m_iSeatPole, m_iSeatRoof, m_iSeatNest, m_iSeatGround), LogLevel.NORMAL);
+				Print(string.Format("[GZ_BirdFlock] knows %1 wires, %2 poles, %3 roofs; wire tries: taken %4, gone %5, middle %6, busy %7, camera %8, steep %9",
+					m_aWires.Count(), m_aPoles.Count(), m_aRoofs.Count(),
+					m_iWireTryOk, m_iWireTryGone, m_iWireTryMid, m_iWireTryBusy, m_iWireTryCam, m_iWireTryUp), LogLevel.NORMAL);
+			}
+			m_iSeatWire = 0;
+			m_iSeatPole = 0;
+			m_iSeatRoof = 0;
+			m_iSeatNest = 0;
+			m_iSeatGround = 0;
+			m_iWireTryGone = 0;
+			m_iWireTryMid = 0;
+			m_iWireTryBusy = 0;
+			m_iWireTryCam = 0;
+			m_iWireTryUp = 0;
+			m_iWireTryOk = 0;
+
 			m_iRound = round;
 			m_SlotRnd.SetSeed(m_iUsedSeed * 31 + round);
 			float angle = m_SlotRnd.RandFloatXY(0, Math.PI2);
 			float dist = m_fFeedRadius * Math.Sqrt(m_SlotRnd.RandFloat01());
 			m_vLandCentre = m_vHome + Vector(Math.Cos(angle) * dist, 0, Math.Sin(angle) * dist);
-			m_bWireRound = m_SlotRnd.RandFloat01() < m_fWireShare;
+			// ground birds stay on the ground, all others like a high seat when there is one
+			float highRound = m_fHighShare;
+			if (m_eStyle == GZ_EBirdStyle.RUNNER)
+				highRound = 0;
+			m_bWireRound = m_SlotRnd.RandFloat01() < Math.Max(m_fWireShare, highRound);
 			m_RoundWire = null;
 		}
 
@@ -2005,6 +2246,7 @@ class GZ_BirdFlock : GenericEntity
 				if (m_Nests)
 					m_Nests.Clear();
 				m_Nests = null;
+				ClearSpotMarks();
 				RemoveBirds();
 			}
 			return;
@@ -2029,7 +2271,9 @@ class GZ_BirdFlock : GenericEntity
 					b.m_HomeNest = null;
 					b.m_Nest = null;
 				}
+				ScanWires(world);
 				GZ_BirdWires.FindNear(m_vHome, m_fPerchRadius, m_aWires, m_aPoles);
+				MarkSpots();
 				if (m_Nests)
 					m_Nests.Clear(true);
 				if (m_iNests > 0 && m_aNestModels && !m_aNestModels.IsEmpty())
@@ -2086,13 +2330,16 @@ class GZ_BirdFlock : GenericEntity
 			{
 				m_Nests = null;
 			}
+			ScanWires(world);
 			GZ_BirdWires.FindNear(m_vHome, m_fPerchRadius, m_aWires, m_aPoles);
+			MarkSpots();
 			if (m_bLog)
-				Print(string.Format("[GZ_BirdFlock] %1 of %2 cables and %3 poles in reach", m_aWires.Count(), GZ_BirdWires.CountWires(), m_aPoles.Count()), LogLevel.NORMAL);
+				Print(string.Format("[GZ_BirdFlock] %1 of %2 cables and %3 poles in reach, %4 cable entities seen", m_aWires.Count(), GZ_BirdWires.CountWires(), m_aPoles.Count(), m_iScanSeen), LogLevel.NORMAL);
 		}
 		else if (m_bShown && dist > m_fShowDistance + 60)
 		{
 			m_bShown = false;
+			StopFollowCam(false);
 			if (m_Nests)
 				m_Nests.Clear(true);
 			m_Nests = null;
@@ -2448,22 +2695,50 @@ class GZ_BirdFlock : GenericEntity
 			self.m_iPart = -1;
 			float from = m_Rnd.RandFloatXY(0, Math.PI2);
 			float off = m_Rnd.RandFloatXY(1.8, 3.2) * Math.Max(self.m_fScale, 1);
+			m_iSeatGround++;
 			return PickGround(self, m_Carcass.m_vPos + Vector(Math.Cos(from) * off, 0, Math.Sin(from) * off), 0.8);
 		}
 
+		// ground birds stay on the ground, all others like a high seat when there is one
+		float high = m_fHighShare;
+		if (m_eStyle == GZ_EBirdStyle.RUNNER)
+			high = 0;
+
 		bool wire = m_bWireRound;
 		if (m_bOwnRhythm)
-			wire = m_Rnd.RandFloat01() < m_fWireShare;
+			wire = m_Rnd.RandFloat01() < Math.Max(m_fWireShare, high);
 
 		vector spot;
 		if (!m_bNestHover && m_fNestReturnShare > 0 && m_Nests && m_Nests.Count() > 0 && m_Rnd.RandFloat01() < m_fNestReturnShare && PickNest(self, spot))
+		{
+			m_iSeatNest++;
 			return spot;
+		}
 
 		if (wire && PickWire(self, spot))
+		{
+			m_iSeatWire++;
 			return spot;
+		}
 
-		if (m_Rnd.RandFloat01() < m_fPoleShare && PickPole(self, spot))
+		// the high rounds take what is around: a lantern or a pole, else a house roof, before the ground
+		if (wire && PickPole(self, spot))
+		{
+			m_iSeatPole++;
 			return spot;
+		}
+
+		if (wire && PickRoof(self, spot))
+		{
+			m_iSeatRoof++;
+			return spot;
+		}
+
+		if (m_Rnd.RandFloat01() < Math.Max(m_fPoleShare, high) && PickPole(self, spot))
+		{
+			m_iSeatPole++;
+			return spot;
+		}
 
 		vector center = m_vLandCentre;
 		if (m_bOwnRhythm)
@@ -2475,6 +2750,7 @@ class GZ_BirdFlock : GenericEntity
 			if (friend && m_Rnd.RandFloat01() < 0.6)
 				center = friend.m_vSpot;
 		}
+		m_iSeatGround++;
 		return PickGround(self, center);
 	}
 
@@ -2543,6 +2819,255 @@ class GZ_BirdFlock : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Powerlines that the world streams without the generator that baked them: no pole could
+	//! read them while it was created, so the flock looks for cable entities around its home
+	protected void ScanWires(BaseWorld world)
+	{
+		if (!world)
+			return;
+
+		m_iScanSeen = 0;
+		m_aRoofBuildings.Clear();
+		world.QueryEntitiesBySphere(m_vHome, m_fPerchRadius + 60, AddCableEntity, null, EQueryEntitiesFlags.ALL);
+		FindRoofs(world);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Level, out-of-reach places on the roofs of the houses around, for the high rounds
+	protected void FindRoofs(BaseWorld world)
+	{
+		m_aRoofs.Clear();
+		foreach (IEntity house : m_aRoofBuildings)
+		{
+			if (!house || m_aRoofs.Count() >= 12)
+				continue;
+
+			// a roof worth sitting on: a real house, not a door or a chimney slab
+			vector lo, hi;
+			house.GetBounds(lo, hi);
+			if (hi[0] - lo[0] < 3 || hi[0] - lo[0] > 40 || hi[2] - lo[2] < 3 || hi[2] - lo[2] > 40 || hi[1] - lo[1] < 2.5)
+				continue;
+
+			for (int i = 0; i < 5 && m_aRoofs.Count() < 12; i++)
+			{
+				vector at = Vector(Math.Lerp(lo[0], hi[0], 0.15 + m_Rnd.RandFloat01() * 0.7), hi[1] + 3, Math.Lerp(lo[2], hi[2], 0.15 + m_Rnd.RandFloat01() * 0.7));
+				vector top = house.CoordToParent(at);
+
+				float ground = world.GetSurfaceY(top[0], top[2]);
+				m_Trace.Start = top;
+				m_Trace.End = Vector(top[0], ground + 1, top[2]);
+				m_Trace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+				m_Trace.LayerMask = EPhysicsLayerDefs.Projectile;
+				float part = world.TraceMove(m_Trace, null);
+				if (part >= 1 || m_Trace.TraceNorm[1] < 0.7)
+					continue;
+
+				// the roof, not a step or a wall ledge near the ground
+				vector pos = vector.Lerp(m_Trace.Start, m_Trace.End, part);
+				if (pos[1] - ground < 2.5)
+					continue;
+
+				m_aRoofs.Insert(pos);
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! With m_bMarkSpots: a colored debug sphere on every seat the search knows, so the ones it
+	//! misses can be found. Whatever has no sphere is not seen as a seat
+	protected void MarkSpots()
+	{
+		ClearSpotMarks();
+		if (!m_bMarkSpots)
+			return;
+
+		foreach (GZ_BirdWire wire : m_aWires)
+		{
+			MarkSpot(wire.At(0.15), MARK_WIRE);
+			MarkSpot(wire.At(0.85), MARK_WIRE);
+		}
+		foreach (GZ_BirdPole pole : m_aPoles)
+		{
+			vector pos;
+			if (TracePole(pole, 0, 0, pos))
+				MarkSpot(pos, MARK_POLE);
+		}
+		foreach (vector roof : m_aRoofs)
+			MarkSpot(roof, MARK_ROOF);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void MarkSpot(vector pos, int color)
+	{
+		if (m_aSpotMarks.Count() >= 60)
+			return;
+
+		// a local debug shape, like the ones of m_bDraw: no entity, nothing replicated
+		Shape shape = Shape.CreateSphere(color, ShapeFlags.NOZBUFFER | ShapeFlags.NOOUTLINE | ShapeFlags.TRANSP, pos, 0.3);
+		if (shape)
+			m_aSpotMarks.Insert(shape);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ClearSpotMarks()
+	{
+		// dropping the references removes the debug shapes
+		m_aSpotMarks.Clear();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Flight path trace of the config module: a line behind every flying bird, red where the
+	//! way went through an object instead of around it. Needs debug rendering (Workbench or -debug)
+	//------------------------------------------------------------------------------------------------
+	//! The trace's first beat, at a scattered moment: every flock keeps this offset forever,
+	//! so a map full of flocks does not trace all of its birds in one and the same frame
+	protected void TraceBegin()
+	{
+		GetGame().GetCallqueue().CallLater(TraceTick, TRACE_TICK_MS, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void TraceTick()
+	{
+		bool on = GZ_BirdsConfig.TracePaths();
+
+		// off: drop the segments, they vanish with their references
+		if (!on)
+		{
+			if (m_aTrace.Count() > 0)
+			{
+				m_aTrace.Clear();
+				foreach (GZ_FlockBird bird : m_aBirds)
+				{
+					bird.m_bTraceOn = false;
+				}
+			}
+			return;
+		}
+
+		int count = m_aBirds.Count();
+		if (count == 0)
+			return;
+
+		// how many segments the trace keeps: the set lifetime per bird, capped
+		int keep = GZ_BirdsConfig.TraceLife() * 2 * count;
+		if (keep > TRACE_MAX)
+			keep = TRACE_MAX;
+
+		// one slice of the flock per tick: every bird keeps its half-second cadence, and
+		// a frame carries a fifth of the flock instead of all of it, on every machine
+		int slice = count / TRACE_SLICES + 1;
+		for (int n = 0; n < slice; n++)
+		{
+			if (m_iTraceCursor >= count)
+				m_iTraceCursor = 0;
+			GZ_FlockBird bird = m_aBirds[m_iTraceCursor];
+			m_iTraceCursor = m_iTraceCursor + 1;
+
+			bool flying = bird.m_eState == GZ_EBirdState.FLY || bird.m_eState == GZ_EBirdState.TAKEOFF;
+
+			// sitting: no line, and the next flight starts a fresh one
+			if (!flying)
+			{
+				bird.m_bTraceOn = false;
+				continue;
+			}
+
+			if (!bird.m_bTraceOn)
+			{
+				bird.m_bTraceOn = true;
+				bird.m_vTraceFrom = bird.m_vPos;
+				continue;
+			}
+
+			if (vector.DistanceSq(bird.m_vPos, bird.m_vTraceFrom) < 0.04)
+				continue;
+
+			// the same ball trace the wing check uses: red where no wing would have fit,
+			// and one script.log line that says what the bird was doing there
+			int color = TRACE_CLEAR;
+			m_BallTrace.Start = bird.m_vTraceFrom;
+			m_BallTrace.End = bird.m_vPos;
+			m_BallTrace.Radius = 0.15 * bird.m_fScale;
+			m_BallTrace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+			m_BallTrace.LayerMask = EPhysicsLayerDefs.Projectile;
+			float hit = GetWorld().TraceMove(m_BallTrace, null);
+			if (hit < 1)
+			{
+				// the push-off from the seat itself is not a pass-through, it is the perch
+				bool perch = bird.m_eState == GZ_EBirdState.TAKEOFF && hit < 0.25;
+				if (!perch)
+				{
+					color = TRACE_HIT;
+					TraceRed(bird, hit);
+				}
+			}
+
+			Shape seg = Shape.CreateLine(color, ShapeFlags.NOZBUFFER, bird.m_vTraceFrom, bird.m_vPos);
+			if (seg)
+				m_aTrace.Insert(seg);
+			bird.m_vTraceFrom = bird.m_vPos;
+		}
+
+		// the oldest segments go first, so every line lives its set time
+		while (m_aTrace.Count() > keep)
+			m_aTrace.RemoveItem(m_aTrace[0]);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One red segment of the trace, in the script.log: state, stunt and the avoid force say
+	//! which steering has to bend, and whether the probe never saw the wall at all
+	protected void TraceRed(GZ_FlockBird bird, float hit)
+	{
+		float force = Math.Sqrt(bird.m_vAvoid.LengthSq());
+		float spot = vector.DistanceXZ(bird.m_vSpot, bird.m_vPos);
+		Print(string.Format("[GZ_BirdFlock] red %1: stunt %2, hit at %3, %4 m up, speed %5, avoid %6 left at force %7, spot %8 m",
+			typename.EnumToString(GZ_EBirdState, bird.m_eState),
+			typename.EnumToString(GZ_EBirdStunt, bird.m_eStunt),
+			hit,
+			Math.Round(bird.m_vPos[1] - bird.m_fGround),
+			Math.Round(bird.m_vVel.Length()),
+			Math.Round(bird.m_fAvoid * 100),
+			Math.Round(force),
+			Math.Round(spot)));
+	}
+
+
+	//------------------------------------------------------------------------------------------------
+	protected bool AddCableEntity(IEntity entity)
+	{
+		if (SCR_PowerPole.Cast(entity))
+		{
+			GZ_BirdWires.RegisterPoleEntity(entity);
+		}
+		else
+		{
+			string name = GZ_BirdWires.PrefabOf(entity);
+			if (!name.IsEmpty())
+			{
+				// lanterns and lamps: poles without cables, their cap is the seat
+				if (name.Contains("Lantern") || name.Contains("lantern") || name.Contains("Lamp") || name.Contains("lamp"))
+					GZ_BirdWires.RegisterLantern(entity);
+
+				// houses around: their roofs are seats for the high rounds
+				if (m_eStyle != GZ_EBirdStyle.RUNNER && (name.Contains("AfghanHouse") || name.Contains("Barn") || KnownHouse(name)))
+					m_aRoofBuildings.Insert(entity);
+			}
+		}
+		if (GZ_BirdWires.RegisterCableEntity(entity))
+			m_iScanSeen++;
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One of the houses the nest search has looked at
+	protected bool KnownHouse(string name)
+	{
+		array<ref GZ_NestSpot> spots = {};
+		return GZ_BirdNestPlaces.Get(name, spots);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Free place on a cable. Most birds join others, and they keep to the parts near the poles, where the wind moves a cable least
 	protected bool PickWire(GZ_FlockBird self, out vector spot)
 	{
@@ -2581,19 +3106,37 @@ class GZ_BirdFlock : GenericEntity
 					part = 1.0 - part;
 			}
 
-			if (wire.m_bGone || part < 0.02 || part > 0.98 || (part > 0.36 && part < 0.64))
+			if (wire.m_bGone)
+			{
+				m_iWireTryGone++;
 				continue;
+			}
+
+			if (part < 0.02 || part > 0.98 || (part > 0.36 && part < 0.64))
+			{
+				m_iWireTryMid++;
+				continue;
+			}
 
 			if (!WireFree(self, wire, part))
+			{
+				m_iWireTryBusy++;
 				continue;
+			}
 
 			vector pos = wire.At(part);
 			if (vector.DistanceSq(pos, m_vCamera) < 9)
+			{
+				m_iWireTryCam++;
 				continue;
+			}
 
 			vector up = wire.UpAt(part);
 			if (up[1] < 0.94)
+			{
+				m_iWireTryUp++;
 				continue;
+			}
 
 			self.m_vSeatUp = up;
 			vector along = wire.m_vB - wire.m_vA;
@@ -2607,6 +3150,7 @@ class GZ_BirdFlock : GenericEntity
 			self.m_ePerch = GZ_EBirdPerch.WIRE;
 			self.m_Wire = wire;
 			self.m_fWirePart = part;
+			m_iWireTryOk++;
 			return true;
 		}
 		return false;
@@ -2686,12 +3230,20 @@ class GZ_BirdFlock : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Level surface near the top of a pole, looked for along the pole itself, because it leans
+	//! Level surface near the top of a pole, looked for along the pole itself, because it leans.
+	//! A lantern is much lower than a power pole, and its cap is barely above its foot
 	protected bool TracePole(GZ_BirdPole pole, float aside, float level, out vector pos)
 	{
 		vector foot = pole.m_vPos + pole.m_vAlong * aside;
-		m_Trace.Start = foot + pole.m_vUp * 40;
-		m_Trace.End = foot + pole.m_vUp * 4;
+		float top = 40;
+		float bottom = 4;
+		if (pole.m_bLantern)
+		{
+			top = 8;
+			bottom = 0.3;
+		}
+		m_Trace.Start = foot + pole.m_vUp * top;
+		m_Trace.End = foot + pole.m_vUp * bottom;
 		m_Trace.Flags = TraceFlags.ENTS;
 		m_Trace.LayerMask = EPhysicsLayerDefs.Projectile;
 		float part = GetWorld().TraceMove(m_Trace, null);
@@ -2700,6 +3252,44 @@ class GZ_BirdFlock : GenericEntity
 
 		pos = vector.Lerp(m_Trace.Start, m_Trace.End, part);
 		return level == 0 || Math.AbsFloat(pos[1] - level) < 0.02;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A seat on the roof of a house around, for the high rounds without a wire or a pole
+	protected bool PickRoof(GZ_FlockBird self, out vector spot)
+	{
+		int count = m_aRoofs.Count();
+		if (count == 0)
+			return false;
+
+		for (int i = 0; i < 4; i++)
+		{
+			vector pos = m_aRoofs[m_Rnd.RandInt(0, count)];
+			if (vector.DistanceSq(pos, m_vCamera) < 9 || !RoofFree(self, pos))
+				continue;
+
+			spot = pos;
+			self.m_ePerch = GZ_EBirdPerch.GROUND;
+			return true;
+		}
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Nobody of any flock sits on that roof place or is about to
+	protected bool RoofFree(GZ_FlockBird self, vector pos)
+	{
+		foreach (GZ_BirdFlock flock : s_aFlocks)
+		{
+			if (!flock)
+				continue;
+			foreach (GZ_FlockBird other : flock.m_aBirds)
+			{
+				if (other != self && other.m_ePerch == GZ_EBirdPerch.GROUND && !other.m_bTerrain && vector.DistanceSq(other.m_vSpot, pos) < 0.5)
+					return false;
+			}
+		}
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -2757,7 +3347,9 @@ class GZ_BirdFlock : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! One bird of the flock looks ahead: buildings, cliffs and trees push the bird away
+	//! One bird of the flock looks ahead: buildings, cliffs and trees push the bird away,
+	//! and make it slide along them the way it was already going, so the way bends around
+	//! the corner instead of pressing against the wall
 	protected void LookAhead()
 	{
 		int count = m_aBirds.Count();
@@ -2769,21 +3361,91 @@ class GZ_BirdFlock : GenericEntity
 			m_iTraceBird = 0;
 
 		GZ_FlockBird bird = m_aBirds[m_iTraceBird];
-		if (bird.m_eState != GZ_EBirdState.FLY && bird.m_eState != GZ_EBirdState.TAKEOFF)
+		if (bird.m_eState != GZ_EBirdState.FLY && bird.m_eState != GZ_EBirdState.TAKEOFF && bird.m_eState != GZ_EBirdState.LAND)
 			return;
 
-		m_Trace.Start = bird.m_vPos;
-		m_Trace.End = bird.m_vPos + bird.m_vVel * 1.3;
-		m_Trace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
-		m_Trace.LayerMask = EPhysicsLayerDefs.Projectile;
-		float part = GetWorld().TraceMove(m_Trace, null);
+		// a bird that hardly moves sits on its seat: its probe would only see the seat
+		if (bird.m_vVel.LengthSq() < 9)
+			return;
+
+		m_WallTrace.Start = bird.m_vPos;
+		m_WallTrace.End = bird.m_vPos + bird.m_vVel * 1.5;
+		m_WallTrace.Radius = 0.2 * bird.m_fScale;
+		m_WallTrace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+		m_WallTrace.LayerMask = EPhysicsLayerDefs.Projectile;
+		float part = GetWorld().TraceMove(m_WallTrace, null);
 		if (part >= 1)
+		{
+			bird.m_bInside = false;
 			return;
+		}
 
-		vector push = m_Trace.TraceNorm + vector.Up * 0.7;
+		// a takeoff that begins inside its own seat geometry is a perch contact, not a
+		// wall; past the first step the probe no longer sits in the seat, every hit is real
+		if (bird.m_eState == GZ_EBirdState.TAKEOFF && part < 0.25 && bird.m_fTime < 0.6)
+		{
+			bird.m_bInside = false;
+			return;
+		}
+
+		bird.m_vAvoidAt = bird.m_vPos + bird.m_vVel * (1.5 * part);
+
+		// already inside: the way out is up and back where it came from, never the far
+		// wall's normal, which would push it straight through the building
+		vector push;
+		if (part < 0.05)
+		{
+			if (!bird.m_bInside)
+			{
+				bird.m_bInside = true;
+				Print(string.Format("[GZ_BirdFlock] bird %1 slipped inside at %2, state %3, stunt %4, speed %5",
+					bird.m_iId, bird.m_vPos, typename.EnumToString(GZ_EBirdState, bird.m_eState),
+					typename.EnumToString(GZ_EBirdStunt, bird.m_eStunt), Math.Round(bird.m_vVel.Length())));
+			}
+			vector back = bird.m_vVel;
+			back.NormalizeSize();
+			push = vector.Up * 1.4 - back * 0.6;
+			push.Normalize();
+			bird.m_vAvoid = push * 30;
+			bird.m_fAvoid = 0.9;
+			return;
+		}
+		bird.m_bInside = false;
+
+		// over the wall first, along it only a little: skimming along it ends in a corner.
+		// a bird that is still blocked after one push takes the pure way over the top
+		vector normal = m_WallTrace.TraceNorm;
+		bool again = bird.m_fAvoid > 0;
+		vector slide = Vector(normal[2], 0, -normal[0]);
+		if (slide.LengthSq() > 0.01 && !again)
+		{
+			slide.Normalize();
+			float along = vector.Dot(slide, bird.m_vVel);
+			float sign = 1.0;
+			if (along < 0)
+				sign = -1.0;
+			push = normal * 1.3 + vector.Up * 1.1 + slide * (0.35 * sign);
+		}
+		else
+			push = normal * 1.3 + vector.Up * 1.3;
 		push.Normalize();
-		bird.m_vAvoid = push * (22.0 * (1.1 - part));
-		bird.m_fAvoid = 0.7;
+
+		float force = 32.0 * (1.1 - part);
+		if (part < 0.45)
+			force = force + 12;
+		if (again)
+			force = force * 1.5;
+		// and it brakes, harder the closer the wall is: a bird would rather all but
+		// stand in the air than be dragged along a wall and into a corner
+		float brake = 0.9 * (1.0 - part);
+		if (brake < 0.15)
+			brake = 0.15;
+		bird.m_vAvoid = push * force - bird.m_vVel * brake;
+		// a bird that is still blocked keeps its push longer
+		if (again)
+			bird.m_fAvoid = 1.2;
+		else
+			bird.m_fAvoid = 0.9;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -3308,10 +3970,13 @@ class GZ_BirdFlock : GenericEntity
 
 		bird.m_bStroke = true;
 		bird.m_fHandEnd = hand;
-		if (m_sWings.IsEmpty() || m_fWingsReach <= 0 || bird.m_fGlide > 0.5 || bird.m_eState == GZ_EBirdState.GROUND || m_fClock < m_fNextBeat)
+		// the ones that go at a person beat hard, and are heard over the wings of the others
+		bool mobbing = bird.m_eStunt == GZ_EBirdStunt.MOB_PERSON;
+		if (m_sWings.IsEmpty() || m_fWingsReach <= 0 || bird.m_fGlide > 0.5 || bird.m_eState == GZ_EBirdState.GROUND || (!mobbing && m_fClock < m_fNextBeat))
 			return;
 
-		bool urgent = bird.m_eState == GZ_EBirdState.TAKEOFF
+		bool urgent = mobbing
+			|| bird.m_eState == GZ_EBirdState.TAKEOFF
 			|| bird.m_eState == GZ_EBirdState.TOUCHDOWN
 			|| bird.m_fPanic > 0
 			|| bird.m_vFlee.LengthSq() >= 1
@@ -3327,7 +3992,8 @@ class GZ_BirdFlock : GenericEntity
 		if (vector.DistanceSq(bird.m_vPos, m_vCamera) > reach * reach)
 			return;
 
-		m_fNextBeat = m_fClock + BEAT_GAP;
+		if (!mobbing)
+			m_fNextBeat = m_fClock + BEAT_GAP;
 		PlayAt(m_sWings, bird.m_vPos, true);
 	}
 
@@ -4894,7 +5560,7 @@ class GZ_BirdFlock : GenericEntity
 		bool fled = bird.m_vFlee.LengthSq() >= 1;
 		bool fed = bird.m_bFeast && !fled;
 		bool caught = bird.m_eStunt == GZ_EBirdStunt.STOOP;
-		if (fled || (bird.m_eStunt != GZ_EBirdStunt.SALLY && bird.m_eStunt != GZ_EBirdStunt.BACK && bird.m_eStunt != GZ_EBirdStunt.MOB))
+		if (fled || (bird.m_eStunt != GZ_EBirdStunt.SALLY && bird.m_eStunt != GZ_EBirdStunt.BACK && bird.m_eStunt != GZ_EBirdStunt.MOB && bird.m_eStunt != GZ_EBirdStunt.MOB_PERSON))
 		{
 			bird.m_eStunt = GZ_EBirdStunt.NONE;
 			bird.m_Target = null;
@@ -4925,10 +5591,32 @@ class GZ_BirdFlock : GenericEntity
 			bird.m_vLaunch = bird.m_vForward;
 		if (!m_bMaster && bird.m_vOrderLaunch.LengthSq() > 0.5)
 			bird.m_vLaunch = bird.m_vOrderLaunch;
+		// a wall-nest bird launches out of the wall, away from the house: a heading that
+		// only partly points out of it skims along the wall and into the eave, so the
+		// launch has to keep the wall clearly behind it, not merely avoid pointing into it
+		bird.m_bWallLaunch = bird.m_ePerch == GZ_EBirdPerch.NEST && bird.m_vFace.LengthSq() > 0.5;
+		if (bird.m_bWallLaunch && vector.Dot(bird.m_vLaunch, bird.m_vFace) < 0.55)
+		{
+			bird.m_vLaunch = bird.m_vFace;
+			bird.m_vLaunch[1] = 0;
+			bird.m_vLaunch.Normalize();
+		}
 		bird.m_bGlide = false;
 		bird.m_fGlide = 0;
 		bird.m_ePerch = GZ_EBirdPerch.GROUND;
 		bird.m_Wire = null;
+		// the way out of the building, taken from the bird's own nest before the nest is
+		// forgotten: a flock whose barn list does not carry the building (a rebuild after
+		// a retune, a scan that has not come back to it) would otherwise let the takeoff
+		// climb straight into the roof
+		bird.m_bLeaveDoor = bird.m_Nest && bird.m_Nest.m_bInterior && bird.m_Nest.m_vDoor.LengthSq() > 0.01;
+		if (bird.m_bLeaveDoor)
+		{
+			bird.m_vLeaveDoor = bird.m_Nest.m_vDoor;
+			bird.m_vLeaveDoorIn = bird.m_Nest.m_vDoorIn;
+		}
+		else if (bird.m_Nest && bird.m_Nest.m_bInterior && m_bLog)
+			Print(string.Format("[GZ_BirdFlock] bird %1 leaves a nest inside, but the way out is not known", bird.m_iId), LogLevel.NORMAL);
 		if (bird.m_Nest)
 		{
 			bird.m_Nest.m_bBusy = false;
@@ -5021,6 +5709,30 @@ class GZ_BirdFlock : GenericEntity
 				target = away * 7 + vector.Up * 0.3;
 			else if (bird.m_eStunt == GZ_EBirdStunt.DISPLAY)
 				target = away * 5 + vector.Up * 6.5;
+			else if (bird.m_bWallLaunch)
+				// a wall-eave nest sits right under the roof: rising steeply rams the eave,
+				// so the bird flies out from the wall first and rises gently, the goal can
+				// pull it up once the house is behind it
+				target = away * 7 + vector.Up * 1.6;
+			// a bird that starts inside a building leaves through its opening, not through
+			// the roof: the flock's barn list names the door, and a bird whose flock has
+			// not scanned the building carries the door of its own nest
+			vector door;
+			vector inward;
+			bool hasDoor = m_Nests && m_Nests.DoorOut(bird.m_vPos, door, inward);
+			if (!hasDoor && bird.m_bLeaveDoor && vector.Dot(bird.m_vPos - bird.m_vLeaveDoor, bird.m_vLeaveDoorIn) >= 0)
+			{
+				door = bird.m_vLeaveDoor;
+				inward = bird.m_vLeaveDoorIn;
+				hasDoor = true;
+			}
+			if (hasDoor)
+			{
+				vector toDoor = door - bird.m_vPos;
+				toDoor[1] = toDoor[1] + 0.6;
+				float farDoor = toDoor.NormalizeSize();
+				target = toDoor * Math.Min(4.5 + farDoor * 0.5, bird.m_fCruise);
+			}
 			bird.m_vAcc = (target - bird.m_vVel) * 2.2;
 			bird.m_vVel = bird.m_vVel + (target - bird.m_vVel) * Ease(2.2, dt);
 		}
@@ -5028,6 +5740,11 @@ class GZ_BirdFlock : GenericEntity
 		if (bird.m_fAvoid > 0)
 		{
 			bird.m_fAvoid -= dt;
+			if (bird.m_fAvoid <= 0)
+			{
+				bird.m_fAvoid = 0;
+				bird.m_vAvoid = vector.Zero;
+			}
 			bird.m_vVel = bird.m_vVel + bird.m_vAvoid * dt;
 		}
 
@@ -5048,7 +5765,7 @@ class GZ_BirdFlock : GenericEntity
 	//------------------------------------------------------------------------------------------------
 	protected void Fly(GZ_FlockBird bird, float dt)
 	{
-		if (bird.m_eStunt == GZ_EBirdStunt.NEST && bird.m_iTurns < 2)
+		if ((bird.m_eStunt == GZ_EBirdStunt.NEST || bird.m_eStunt == GZ_EBirdStunt.CURIOS) && bird.m_iTurns < 2)
 		{
 			AtNest(bird, dt);
 			return;
@@ -5064,7 +5781,14 @@ class GZ_BirdFlock : GenericEntity
 		}
 
 		if (bird.m_fAvoid > 0)
+		{
 			bird.m_fAvoid -= dt;
+			if (bird.m_fAvoid <= 0)
+			{
+				bird.m_fAvoid = 0;
+				bird.m_vAvoid = vector.Zero;
+			}
+		}
 		if (bird.m_eStunt != GZ_EBirdStunt.NONE)
 			bird.m_fStunt += dt;
 
@@ -5092,7 +5816,17 @@ class GZ_BirdFlock : GenericEntity
 			fastest = Math.Max(fastest, m_fCruise * 1.9);
 			slowest = m_fCruise * 0.8;
 		}
+		// an evading bird may brake almost to a standstill instead of being carried into a wall
+		if (bird.m_fAvoid > 0)
+			slowest = Math.Min(slowest, 1.5);
 		velocity = velocity * (Math.Clamp(speed, slowest, fastest) / Math.Max(speed, 0.01));
+
+		// the wall push works on the velocity itself: through the steering it arrives
+		// a quarter turn late, when the bird is already in the wall. Nests and curiosity
+		// spots steer at their door, their approach must not be pushed around
+		if (bird.m_fAvoid > 0 && bird.m_eState == GZ_EBirdState.FLY
+			&& bird.m_eStunt != GZ_EBirdStunt.NEST && bird.m_eStunt != GZ_EBirdStunt.CURIOS)
+			velocity = velocity + bird.m_vAvoid * dt;
 
 		vector pos = bird.m_vPos + velocity * dt;
 		float lowest = 1.2;
@@ -5212,6 +5946,36 @@ class GZ_BirdFlock : GenericEntity
 			bird.m_vWant = Panic(bird);
 			return;
 		}
+		// a bird inside a barn leaves through its opening, not through a wall: the
+		// flock's barn list names the door, a bird carrying its own nest's door uses
+		// that, and once it is out on the free side the pocket is emptied again
+		if (bird.m_eStunt == GZ_EBirdStunt.NONE && bird.m_eState == GZ_EBirdState.FLY)
+		{
+			vector door;
+			vector inward;
+			bool hasDoor = m_Nests && m_Nests.DoorOut(pos, door, inward);
+			if (!hasDoor && bird.m_bLeaveDoor)
+			{
+				if (vector.Dot(pos - bird.m_vLeaveDoor, bird.m_vLeaveDoorIn) >= 0)
+				{
+					door = bird.m_vLeaveDoor;
+					inward = bird.m_vLeaveDoorIn;
+					hasDoor = true;
+				}
+				else
+				{
+					bird.m_bLeaveDoor = false;
+				}
+			}
+			if (hasDoor)
+			{
+				vector toDoor = door - pos;
+				toDoor[1] = toDoor[1] + 0.6;
+				float farDoor = toDoor.NormalizeSize();
+				bird.m_vWant = Limit((toDoor * Math.Min(4.5 + farDoor * 0.5, bird.m_fCruise) - vel) * 3.5, 26);
+				return;
+			}
+		}
 		FindNeighbours(bird);
 
 		vector apart = vector.Zero;
@@ -5256,6 +6020,9 @@ class GZ_BirdFlock : GenericEntity
 			bird.m_bGlide = m_eStyle == GZ_EBirdStyle.SOAR && far > 16;
 			float approach = 5.0 + (bird.m_fCruise - 5.0) * Math.Min(far / 30.0, 1);
 			bird.m_vWant = Limit(apart * 0.6 + (way * approach - vel) * 2.2, 14);
+			// the descent bends around what stands before the seat, never around the seat itself
+			if (bird.m_fAvoid > 0 && vector.DistanceSq(bird.m_vAvoidAt, bird.m_vSpot) > 4)
+				bird.m_vWant = bird.m_vWant + bird.m_vAvoid * 0.8;
 			return;
 		}
 
@@ -5264,8 +6031,6 @@ class GZ_BirdFlock : GenericEntity
 		if (bird.m_eStunt != GZ_EBirdStunt.NONE)
 		{
 			vector trick = Stunt(bird, ground) + apart * 0.3 + bird.m_vFlee;
-			if (bird.m_fAvoid > 0 && bird.m_eStunt != GZ_EBirdStunt.NEST)
-				trick = trick + bird.m_vAvoid;
 			bird.m_vWant = trick;
 			return;
 		}
@@ -5278,8 +6043,6 @@ class GZ_BirdFlock : GenericEntity
 			else
 				alone = Hover(bird);
 			alone = alone + apart * 0.4 + bird.m_vFlee;
-			if (bird.m_fAvoid > 0)
-				alone = alone + bird.m_vAvoid;
 			bird.m_vWant = alone;
 			return;
 		}
@@ -5305,7 +6068,11 @@ class GZ_BirdFlock : GenericEntity
 		course.Normalize();
 		vector change = course * bird.m_fCruise - vel;
 		change[1] = 0;
-		want = want + change * (GOAL_PULL * bird.m_fLead);
+		float pull = GOAL_PULL * bird.m_fLead;
+		// while a wall push is active the goal waits: it is the pull through the building
+		if (bird.m_fAvoid > 0)
+			pull = pull * 0.2;
+		want = want + change * pull;
 
 		// height above the ground here and a second ahead
 		float ahead = GroundAt(pos[0] + vel[0] * 1.2, pos[2] + vel[2] * 1.2);
@@ -5352,8 +6119,6 @@ class GZ_BirdFlock : GenericEntity
 			want[1] = want[1] * (1.0 - held) - (GLIDE_SINK + vel[1]) * held;
 		}
 		want = Limit(want, m_fMaxTurn + (GLIDE_TURN - m_fMaxTurn) * held);
-		if (bird.m_fAvoid > 0)
-			want = want + bird.m_vAvoid;
 
 		bird.m_vWant = want;
 	}
@@ -6161,6 +6926,10 @@ class GZ_BirdFlock : GenericEntity
 		if (bird.m_fStuntWait > 0 || bird.m_fTime < 2)
 			return;
 
+		// a curiosity marker that invites this kind: now and then a bird goes and looks
+		if (m_iSpecies != 0 && GZ_BirdCuriosity.s_aAll && !GZ_BirdCuriosity.s_aAll.IsEmpty() && m_Rnd.RandFloat01() < 0.35 && ChooseCurious(bird))
+			return;
+
 		if (m_bNestHover && m_Nests && m_Nests.Count() > 0 && m_fClock > m_fNoLanding)
 		{
 			ChooseNest(bird);
@@ -6296,10 +7065,16 @@ class GZ_BirdFlock : GenericEntity
 			case GZ_EBirdStunt.MOB:
 				return Mob(bird);
 
+			case GZ_EBirdStunt.MOB_PERSON:
+				return MobPerson(bird);
+
 			case GZ_EBirdStunt.CARRY:
 				return Carry(bird, ground);
 
 			case GZ_EBirdStunt.NEST:
+				return ToNest(bird);
+
+			case GZ_EBirdStunt.CURIOS:
 				return ToNest(bird);
 		}
 		bird.m_eStunt = GZ_EBirdStunt.NONE;
@@ -6323,20 +7098,50 @@ class GZ_BirdFlock : GenericEntity
 		float nearest = 4900;
 		if (bird.m_HomeNest && !bird.m_HomeNest.m_bBusy)
 		{
-			vector hgate = NestGate(bird.m_HomeNest);
-			vector hway = hgate - bird.m_vPos;
-			if (hway.LengthSq() <= nearest && vector.Dot(hway, bird.m_HomeNest.m_vOut) <= -1.5 && Clear(bird.m_vPos, hgate) && Clear(hgate, NestPlace(bird.m_HomeNest)))
-				spot = bird.m_HomeNest;
+			if (bird.m_HomeNest.m_bInterior)
+			{
+				// a nest inside a barn: the way runs through its opening, and with the wings it must fit
+				if (bird.m_HomeNest.m_vDoor.LengthSq() > 0.01)
+				{
+					float hdist = vector.DistanceSq(bird.m_vPos, bird.m_HomeNest.m_vDoor);
+					if (hdist <= nearest && ClearWing(bird.m_vPos, bird.m_HomeNest.m_vDoor, 0.15 * bird.m_fScale) && ClearWing(bird.m_HomeNest.m_vDoor, NestGate(bird.m_HomeNest), 0.15 * bird.m_fScale))
+						spot = bird.m_HomeNest;
+				}
+			}
+			else
+			{
+				vector hgate = NestGate(bird.m_HomeNest);
+				vector hway = hgate - bird.m_vPos;
+				if (hway.LengthSq() <= nearest && vector.Dot(hway, bird.m_HomeNest.m_vOut) <= -1.5 && Clear(bird.m_vPos, hgate) && Clear(hgate, NestPlace(bird.m_HomeNest)))
+					spot = bird.m_HomeNest;
+			}
 		}
 		if (!spot)
 		{
 			for (int i = 0, count = m_Nests.Count(); i < count; i++)
 			{
 				GZ_NestSpot other = m_Nests.GetSpot(i);
+				if (other.m_bBusy)
+					continue;
+
+				if (other.m_bInterior)
+				{
+					// inside a barn: reach it through its opening, wide enough for the wings
+					if (other.m_vDoor.LengthSq() < 0.01)
+						continue;
+					float d = vector.DistanceSq(bird.m_vPos, other.m_vDoor);
+					if (d > nearest || !ClearWing(bird.m_vPos, other.m_vDoor, 0.15 * bird.m_fScale) || !ClearWing(other.m_vDoor, NestGate(other), 0.15 * bird.m_fScale))
+						continue;
+
+					nearest = d;
+					spot = other;
+					continue;
+				}
+
 				vector gate = NestGate(other);
 				vector way = gate - bird.m_vPos;
 				float dist = way.LengthSq();
-				if (other.m_bBusy || dist > nearest || vector.Dot(way, other.m_vOut) > -1.5)
+				if (dist > nearest || vector.Dot(way, other.m_vOut) > -1.5)
 					continue;
 
 				if (!Clear(bird.m_vPos, gate) || !Clear(gate, NestPlace(other)))
@@ -6352,11 +7157,140 @@ class GZ_BirdFlock : GenericEntity
 		spot.m_bBusy = true;
 		bird.m_Nest = spot;
 		bird.m_eStunt = GZ_EBirdStunt.NEST;
+		// the bird carries the door of the spot it is about to enter, so its takeoff
+		// from inside finds the way out even when the flock has not scanned the barn
+		bird.m_bLeaveDoor = spot.m_bInterior && spot.m_vDoor.LengthSq() > 0.01;
+		if (bird.m_bLeaveDoor)
+		{
+			bird.m_vLeaveDoor = spot.m_vDoor;
+			bird.m_vLeaveDoorIn = spot.m_vDoorIn;
+		}
 		bird.m_fStunt = 0;
 		bird.m_iTurns = 2;
 		SendStunt(bird);
 		if (m_bLog)
-			Print(string.Format("[GZ_BirdFlock] to the nest at %1, %2 m", spot.m_vPos, Math.Sqrt(nearest)), LogLevel.NORMAL);
+		{
+			string where = "outside";
+			if (spot.m_bInterior)
+				where = "through the opening";
+			Print(string.Format("[GZ_BirdFlock] to the nest at %1, %2 m, %3", spot.m_vPos, Math.Sqrt(nearest), where), LogLevel.NORMAL);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A curiosity marker within reach invites this kind: a bird goes and looks. In flight it
+	//! hovers at the marker and flies on; landed it sits down on the spot. Inside a barn the
+	//! visit runs through its opening, and the way must fit the wings as always
+	protected bool ChooseCurious(GZ_FlockBird bird)
+	{
+		bird.m_fStuntWait = m_Rnd.RandFloatXY(1, 4);
+		if (!GZ_BirdCuriosity.s_aAll)
+			return false;
+
+		// 70 m like the nest visits: the flight to the marker has the same ten-second budget
+		float reach = Math.Min(m_fPerchRadius + 60, 70);
+		GZ_CurioSpot best;
+		float bestDist = 0;
+		foreach (GZ_BirdCuriosity marker : GZ_BirdCuriosity.s_aAll)
+		{
+			GZ_CurioSpot spot = marker.GetSpot();
+			if (!spot || spot.m_bBusy || marker.GetMode() < 0 || !marker.Invites(m_iSpecies))
+				continue;
+
+			float dist = vector.DistanceXZ(bird.m_vPos, spot.m_vPos);
+			if (dist > reach)
+				continue;
+			if (!best || dist < bestDist)
+			{
+				best = spot;
+				bestDist = dist;
+			}
+		}
+		if (!best)
+			return false;
+
+		// the way there: the marker's own building knowledge serves every kind, a flock
+		// that has nest-scanned the barn brings its own; without either, the way from
+		// outside leads through the barn wall and never fits the wings
+		best.m_Marker.LearnInside(GetWorld());
+		vector door, inward;
+		if (best.m_bInside)
+		{
+			best.m_bInterior = true;
+			best.m_vDoor = best.m_vInDoor;
+			best.m_vDoorIn = best.m_vInDoorIn;
+		}
+		else
+		{
+			best.m_bInterior = m_Nests && m_Nests.DoorOut(best.m_vPos, door, inward);
+			best.m_vDoor = door;
+			best.m_vDoorIn = inward;
+		}
+
+		// a marker on the ground has the nest-rim offsets underground: the gate and the
+		// hover point are held above the floor the marker stands on, or no way ever fits
+		m_Trace.Start = best.m_vPos + vector.Up * 0.2;
+		m_Trace.End = best.m_vPos - vector.Up * 5;
+		m_Trace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+		m_Trace.LayerMask = EPhysicsLayerDefs.Projectile;
+		float downPart = GetWorld().TraceMove(m_Trace, null);
+		float floor = best.m_vPos[1] - 5;
+		if (downPart >= 0.05)
+			floor = best.m_vPos[1] + 0.2 - 5.2 * Math.Min(downPart, 1);
+		else
+			floor = best.m_vPos[1];
+		best.m_vGate = best.m_vPos + best.m_vOut * 2.4;
+		float gateY = best.m_vPos[1] - 0.9;
+		if (gateY < floor + 1.1)
+			gateY = floor + 1.1;
+		best.m_vGate[1] = gateY;
+		best.m_vHover = best.m_vPos + best.m_vOut * 0.17;
+		float hoverY = best.m_vPos[1] - 0.095;
+		if (hoverY < floor + 0.45)
+			hoverY = floor + 0.45;
+		best.m_vHover[1] = hoverY;
+
+		bool way;
+		if (best.m_bInterior && best.m_vDoor.LengthSq() > 0.01)
+		{
+			way = ClearWing(bird.m_vPos, best.m_vDoor, 0.15 * bird.m_fScale) && ClearWing(best.m_vDoor, best.m_vGate, 0.15 * bird.m_fScale);
+		}
+		else
+		{
+			way = ClearWing(bird.m_vPos, best.m_vGate, 0.15 * bird.m_fScale) && ClearWing(best.m_vGate, best.m_vHover, 0.15 * bird.m_fScale);
+		}
+		if (!way)
+		{
+			if (m_bLog)
+				Print(string.Format("[GZ_BirdFlock] marker at %1 invites, but the way does not fit the wings", best.m_vPos), LogLevel.NORMAL);
+			return false;
+		}
+
+		int mode = best.m_Marker.GetMode();
+		best.m_bLand = mode == 1 || (mode == 2 && m_Rnd.RandFloat01() < 0.5);
+		best.m_bBusy = true;
+		best.m_iVisits = best.m_iVisits + 1;
+		bird.m_Nest = best;
+		bird.m_eStunt = GZ_EBirdStunt.CURIOS;
+		// same as with nests: the bird carries the marker's door out in its pocket
+		bird.m_bLeaveDoor = best.m_bInterior && best.m_vDoor.LengthSq() > 0.01;
+		if (bird.m_bLeaveDoor)
+		{
+			bird.m_vLeaveDoor = best.m_vDoor;
+			bird.m_vLeaveDoorIn = best.m_vDoorIn;
+		}
+		bird.m_fStunt = 0;
+		bird.m_iTurns = 2;
+		bird.m_fStuntWait = m_Rnd.RandFloatXY(20, 60);
+		SendStunt(bird);
+		if (m_bLog)
+		{
+			string how = "in flight";
+			if (best.m_bLand)
+				how = "landed";
+			Print(string.Format("[GZ_BirdFlock] curious about the marker at %1, %2 m, %3", best.m_vPos, Math.Sqrt(bestDist), how), LogLevel.NORMAL);
+		}
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -6384,6 +7318,19 @@ class GZ_BirdFlock : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Like Clear, but the way has to fit the wings: nothing flies where a ball of this size
+	//! touches, the same measure the bats of GRAD Zuhak take their rooms with
+	protected bool ClearWing(vector from, vector to, float radius)
+	{
+		m_BallTrace.Start = from;
+		m_BallTrace.End = to;
+		m_BallTrace.Radius = radius;
+		m_BallTrace.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+		m_BallTrace.LayerMask = EPhysicsLayerDefs.Projectile;
+		return GetWorld().TraceMove(m_BallTrace, null) >= 1;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void LeaveNest(GZ_FlockBird bird)
 	{
 		if (bird.m_Nest)
@@ -6399,19 +7346,56 @@ class GZ_BirdFlock : GenericEntity
 	protected vector ToNest(GZ_FlockBird bird)
 	{
 		bird.m_bGlide = false;
-		if (!m_Nests || !bird.m_Nest || bird.m_fStunt > 10 || m_fClock < m_fNoLanding)
+		GZ_CurioSpot curio = GZ_CurioSpot.Cast(bird.m_Nest);
+		if ((!curio && !m_Nests) || !bird.m_Nest || bird.m_fStunt > 10 || m_fClock < m_fNoLanding)
 		{
 			LeaveNest(bird);
 			return vector.Zero;
 		}
 
-		vector way = NestGate(bird.m_Nest) - bird.m_vPos;
-		float far = way.NormalizeSize();
-		if (far < 1.3)
+		// a nest inside a barn is reached through its opening, until the bird is within
+		vector gate;
+		if (curio)
+			gate = curio.m_vGate;
+		else
+			gate = NestGate(bird.m_Nest);
+		bool throughDoor = false;
+		if (bird.m_Nest.m_bInterior && bird.m_Nest.m_vDoor.LengthSq() > 0.01 && vector.Dot(bird.m_vPos - bird.m_Nest.m_vDoor, bird.m_Nest.m_vDoorIn) < 0)
 		{
+			gate = bird.m_Nest.m_vDoor + bird.m_Nest.m_vDoorIn * 2.5;
+			throughDoor = true;
+		}
+		vector way = gate - bird.m_vPos;
+		float far = way.NormalizeSize();
+		if (!throughDoor && far < 1.3)
+		{
+			if (curio && curio.m_bLand)
+			{
+				// the landed check-out: the bird sits down on the spot and looks around there,
+				// and takes off with the others when its rest is over
+				curio.m_bBusy = false;
+				bird.m_Nest = null;
+				bird.m_eStunt = GZ_EBirdStunt.NONE;
+				bird.m_fStuntWait = m_Rnd.RandFloatXY(20, 60);
+				bird.m_ePerch = GZ_EBirdPerch.GROUND;
+				bird.m_Wire = null;
+				bird.m_vFace = vector.Zero;
+				bird.m_vSeatUp = vector.Up;
+				bird.m_bFeast = false;
+				m_iSeatGround++;
+				bird.m_eState = GZ_EBirdState.LAND;
+				bird.m_fTime = 0;
+				bird.m_bGlide = false;
+				bird.m_vSpot = curio.m_vPos;
+				SendBird(bird, GZ_EBirdOrder.LANDS);
+				return vector.Zero;
+			}
 			bird.m_iTurns = 1;
 			bird.m_fStunt = 0;
-			bird.m_fHover = m_Rnd.RandFloatXY(1.4, 3.6);
+			if (curio)
+				bird.m_fHover = m_Rnd.RandFloatXY(2.2, 5.5);
+			else
+				bird.m_fHover = m_Rnd.RandFloatXY(1.4, 3.6);
 			bird.m_vStart = bird.m_vPos;
 			bird.m_vStartVel = bird.m_vVel;
 			return vector.Zero;
@@ -6424,7 +7408,8 @@ class GZ_BirdFlock : GenericEntity
 	protected void AtNest(GZ_FlockBird bird, float dt)
 	{
 		GZ_NestSpot spot = bird.m_Nest;
-		if (!m_Nests || !spot)
+		GZ_CurioSpot curio = GZ_CurioSpot.Cast(spot);
+		if ((!curio && !m_Nests) || !spot)
 		{
 			LeaveNest(bird);
 			return;
@@ -6435,7 +7420,11 @@ class GZ_BirdFlock : GenericEntity
 		bird.m_fStunt += dt;
 		bird.m_fAvoid = 0;
 		bird.m_vAcc = vector.Zero;
-		vector place = NestPlace(spot);
+		vector place;
+		if (curio)
+			place = curio.m_vHover;
+		else
+			place = NestPlace(spot);
 		vector pos;
 		if (bird.m_fStunt < IN)
 		{
@@ -6676,6 +7665,267 @@ class GZ_BirdFlock : GenericEntity
 		}
 		vector want = raptor.m_vVel + way * 1.3;
 		return Limit((Limit(want, m_fCruise * 1.45) - bird.m_vVel) * 2.6, 16);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The person they mob, resolved on this machine
+	protected IEntity MobWho()
+	{
+		IEntity person;
+		PlayerManager players = GetGame().GetPlayerManager();
+		if (m_iMobWho > 0 && players)
+			person = players.GetPlayerControlledEntity(m_iMobWho);
+
+		if (!person && GZ_BirdPeople.s_aAll)
+		{
+			// not a player, or he has gone: the nearest of the people to where they last saw him
+			float least = 2500;
+			foreach (IEntity one : GZ_BirdPeople.s_aAll)
+			{
+				if (!one)
+					continue;
+				float gap = vector.DistanceSqXZ(one.GetOrigin(), m_vMobAt);
+				if (gap < least)
+				{
+					least = gap;
+					person = one;
+				}
+			}
+		}
+
+		if (person)
+			m_vMobAt = person.GetOrigin();
+		return person;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Where the person they mob is now, on this machine. vector.Zero when there is none
+	protected vector MobAt()
+	{
+		IEntity person = MobWho();
+		if (!person)
+			return m_vMobAt;
+
+		return m_vMobAt;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One of them strikes at his head as it flies past. It hurts, and it can make him bleed
+	protected void MobStrike(GZ_FlockBird bird)
+	{
+		IEntity person = MobWho();
+		if (!person)
+			return;
+
+		SCR_DamageManagerComponent dmg = SCR_DamageManagerComponent.GetDamageManager(person);
+		if (!dmg || dmg.GetState() == EDamageState.DESTROYED)
+			return;
+
+		bird.m_fMobHit = m_fClock + m_Rnd.RandFloatXY(2.5, 4.5);
+		dmg.DamageRandomHitZones(m_fMobDamage, EDamageType.MELEE, Instigator.CreateInstigator(this));
+		MobHitMark(person);
+		if (m_bLog)
+			Print(string.Format("[GZ_BirdFlock] mob strike, %1 HP", m_fMobDamage), LogLevel.NORMAL);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The player they have struck gets a red vignette on his screen: his machine is told,
+	//! or it is shown here at once when this machine is his (single player)
+	protected void MobHitMark(IEntity person)
+	{
+		PlayerManager players = GetGame().GetPlayerManager();
+		if (!players)
+			return;
+
+		int who = players.GetPlayerIdFromControlledEntity(person);
+		if (who <= 0)
+			return;
+
+		if (Tells())
+			Rpc(RpcDo_MobHit, who);
+		else if (who == SCR_PlayerController.GetLocalPlayerId())
+			GZ_BirdVignette.Flash();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Swoops at the head of whoever has attacked them, again and again, and wounds him
+	protected vector MobPerson(GZ_FlockBird bird)
+	{
+		bird.m_bGlide = false;
+		vector at = MobAt();
+		if (at == vector.Zero || bird.m_fStunt > 22 + bird.m_fLead * 12 || vector.DistanceXZ(bird.m_vPos, m_vHome) > m_fRoam + 160)
+		{
+			bird.m_eStunt = GZ_EBirdStunt.NONE;
+			bird.m_fTime = 0;
+			return vector.Zero;
+		}
+
+		float swing = Math.Sin(bird.m_fStunt * 1.7 + bird.m_fSeed);
+		vector aim = at + vector.Up * (1.5 + 0.7 * swing) + Turned(bird.m_vForward, Math.PI * 0.5) * (2 * Math.Sin(bird.m_fStunt * 0.9 + bird.m_fSeed * 3));
+		vector way = aim - bird.m_vPos;
+		// one screech per close pass, and one every few seconds besides, so the attack is heard coming
+		if (m_fCallPause > 0 && m_fClock > bird.m_fMobCall)
+		{
+			bool close = vector.DistanceSq(bird.m_vPos, at) < 16;
+			if (close || vector.DistanceSq(bird.m_vPos, m_vCamera) < MOB_CALL_REACH * MOB_CALL_REACH)
+			{
+				float heard = Say(bird, m_sCall, bird.m_vPos, true);
+				float gap = Math.Max(heard, 1) + m_Rnd.RandFloatXY(1.5, 4);
+				if (close)
+					gap = Math.Max(heard, 1) + m_Rnd.RandFloatXY(0.5, 2);
+				bird.m_fMobCall = m_fClock + gap;
+			}
+			else
+			{
+				bird.m_fMobCall = m_fClock + 1;
+			}
+		}
+		if (m_bMaster && m_fMobDamage > 0 && bird.m_fStunt > 1.5 && m_fClock > bird.m_fMobHit && vector.DistanceSq(bird.m_vPos, at) < 2.25)
+			MobStrike(bird);
+
+		// a person walks, he does not fly: no course to match, only close passes over his head
+		vector want = way * 1.3 + vector.Up * 1.2;
+		return Limit((Limit(want, m_fCruise * 1.45) - bird.m_vVel) * 2.6, 16);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Somebody has attacked them. They know who it was, and the next ones go at him
+	protected void MobAngry(IEntity shooter, vector pos)
+	{
+		vector at = pos;
+		int who = 0;
+		if (shooter)
+		{
+			at = shooter.GetOrigin();
+			PlayerManager players = GetGame().GetPlayerManager();
+			if (players)
+				who = players.GetPlayerIdFromControlledEntity(shooter);
+		}
+
+		if (at == vector.Zero)
+			return;
+
+		m_iMobWho = who;
+		m_vMobAt = at;
+		m_fMobWait = 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One of them has been killed by somebody. They keep at him until too many of their own have died
+	protected void MobDead(IEntity shooter, vector pos)
+	{
+		if (m_fClock > m_fMobGrudge)
+			m_iMobDeaths = 0;
+		m_iMobDeaths++;
+		m_fMobGrudge = m_fClock + MOB_GRUDGE;
+
+		if (m_iMobDeaths > Math.MaxInt(m_iMobPatience, 0))
+		{
+			MobKeepAway();
+			return;
+		}
+
+		MobAngry(shooter, pos);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Too many have died: they give up on him and stay away from him for a long while
+	protected void MobKeepAway()
+	{
+		if (m_bLog)
+			Print(string.Format("[GZ_BirdFlock] %1 of them have died: they keep away from him", m_iMobDeaths), LogLevel.NORMAL);
+
+		m_iMobWho = 0;
+		foreach (GZ_FlockBird bird : m_aBirds)
+		{
+			if (bird.m_eStunt == GZ_EBirdStunt.MOB_PERSON)
+			{
+				SetFree(bird);
+				SendStunt(bird);
+			}
+
+			bird.m_fFright = m_fClock;
+			vector away = bird.m_vPos - m_vMobAt;
+			away[1] = 0;
+			if (away.LengthSq() < 0.01)
+				away = bird.m_vForward;
+			away[1] = 0;
+			away.Normalize();
+			bird.m_vFlee = away * 9;
+		}
+
+		m_vDanger = m_vMobAt;
+		m_fLastFright = m_fClock;
+		m_fNoLanding = m_fClock + 240;
+		if (m_eStyle == GZ_EBirdStyle.FLOCK && !m_bOwnRhythm)
+			NewGoal(Away(GoalAt(m_fClock)), m_fClock);
+		if (Tells())
+			Rpc(RpcDo_Fright, m_vMobAt, 300);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A shot rings out close by: the ones that swoop at him break off and flee, and while he
+	//! keeps shooting no new ones dare. Only the server does this, the others hear of it.
+	protected void MobScared(vector pos, float radius)
+	{
+		bool broken = false;
+		foreach (GZ_FlockBird bird : m_aBirds)
+		{
+			if (bird.m_eStunt != GZ_EBirdStunt.MOB_PERSON || vector.DistanceSq(bird.m_vPos, pos) > radius * radius)
+				continue;
+
+			SetFree(bird);
+			SendStunt(bird);
+			vector away = bird.m_vPos - pos;
+			away[1] = 0;
+			if (away.LengthSq() < 0.01)
+				away = bird.m_vForward;
+			away[1] = 0;
+			away.Normalize();
+			bird.m_vFlee = away * 9;
+			broken = true;
+		}
+
+		// the one they go at stands near the shot: they stay off him while he shoots
+		bool atTarget = m_vMobAt != vector.Zero && vector.DistanceSq(m_vMobAt, pos) <= radius * radius;
+		if (!broken && !atTarget)
+			return;
+
+		m_fMobShot = m_fClock;
+		if (broken && m_bLog)
+			Print("[GZ_BirdFlock] a shot rings out: they break off the attack", LogLevel.NORMAL);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Sends a few of them at whoever has attacked them, while he is near and they still dare
+	protected void CheckMobPeople()
+	{
+		if (m_aBirds.IsEmpty() || m_fClock < m_fMobWait || m_fClock > m_fMobGrudge || m_iMobDeaths > Math.MaxInt(m_iMobPatience, 0) || m_fClock - m_fMobShot < MOB_SHOT_SCARED)
+			return;
+
+		vector at = MobAt();
+		if (at == vector.Zero || vector.DistanceXZ(at, m_vHome) > m_fRoam + 120)
+			return;
+
+		int called = 0;
+		foreach (GZ_FlockBird bird : m_aBirds)
+		{
+			if (called >= 3 || bird.m_bFeast || bird.m_eStunt != GZ_EBirdStunt.NONE || bird.m_eState == GZ_EBirdState.LAND)
+				continue;
+
+			if (bird.m_eState == GZ_EBirdState.GROUND && bird.m_fTime > 4)
+				bird.m_fTimer = m_Rnd.RandFloatXY(0.1, 2);
+			else if (bird.m_eState != GZ_EBirdState.FLY)
+				continue;
+
+			bird.m_eStunt = GZ_EBirdStunt.MOB_PERSON;
+			bird.m_fStunt = 0;
+			SendStunt(bird);
+			called++;
+		}
+
+		if (called > 0)
+			m_fMobWait = m_fClock + m_Rnd.RandFloatXY(9, 16);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -7456,6 +8706,13 @@ class GZ_BirdFlock : GenericEntity
 			flock = bird.m_TargetFlock.m_Rpl.Id();
 			target = bird.m_Target.m_iId;
 		}
+		else if (bird.m_eStunt == GZ_EBirdStunt.MOB_PERSON)
+		{
+			// who they mob is known everywhere: a player by his number, anybody else by his position
+			flock = RplId.Invalid();
+			target = m_iMobWho;
+			place = m_vMobAt;
+		}
 		Rpc(RpcDo_Stunt, bird.m_iId | (bird.m_eStunt << 8) | (bird.m_iTurns << 12), place, flock, target);
 	}
 
@@ -7692,6 +8949,13 @@ class GZ_BirdFlock : GenericEntity
 			if (!bird.m_Target)
 				return;
 		}
+		else if (stunt == GZ_EBirdStunt.MOB_PERSON)
+		{
+			// who they mob: a player by his number, anybody else by where they last saw him
+			m_iMobWho = target;
+			if (place != vector.Zero)
+				m_vMobAt = place;
+		}
 		bird.m_eStunt = stunt;
 		bird.m_iTurns = (what >> 12) & 15;
 		bird.m_fStunt = 0;
@@ -7728,6 +8992,16 @@ class GZ_BirdFlock : GenericEntity
 		GZ_FlockBird bird = ById(id);
 		if (bird)
 			Strike(bird, hit, way, speed, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One of them has struck a player: his machine shows a red vignette
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	protected void RpcDo_MobHit(int player)
+	{
+		if (player != SCR_PlayerController.GetLocalPlayerId())
+			return;
+		GZ_BirdVignette.Flash();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -7915,6 +9189,357 @@ class GZ_BirdFlock : GenericEntity
 			if (bird.m_eState == GZ_EBirdState.LAND || bird.m_eState == GZ_EBirdState.TOUCHDOWN)
 				Shape.CreateLine(ARGB(255, 0, 255, 0), ShapeFlags.ONCE, bird.m_vPos, bird.m_vSpot);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! With m_bFollowCam, started by the Game Master from the context menu: the view sits behind
+	//! one bird and looks at it, Q and E jump to the previous or next bird, the wheel pulls the
+	//! seat closer or pushes it away, and the right mouse drags it around the bird. Those keys
+	//! come from our own input context, which the cam activates every frame while it runs. A
+	//! table in the corner says what the bird does and with which chances the seats are drawn.
+	//! It rides the editor camera itself, which the editor would force back every frame
+	//! otherwise; when the editor closes, the ride keeps going on a scripted camera of its
+	//! own, and X ends it from anywhere, opening the editor again when it was closed. Only
+	//! on the machine with the screen, and only on one flock at a time
+	protected void FollowCam(float dt)
+	{
+		if (!m_bFollowCam)
+		{
+			StopFollowCam();
+			return;
+		}
+
+		// no screen on a server, nothing to follow while nobody is near
+		if (System.IsConsoleApp() || !m_bShown || m_aBirds.IsEmpty())
+			return;
+
+		// the cam runs on our own input context, GZ_BirdsFollowContext from
+		// Configs/System/chimeraInputCommon.conf: Q and E, wheel and right mouse, alive in the
+		// editor and on foot alike, because we activate it every frame while the cam runs
+		InputManager input = GetGame().GetInputManager();
+		if (!input)
+			return;
+		if (!m_bFollowKeys)
+			RegisterFollowKeys();
+		input.ActivateContext("GZ_BirdsFollowContext");
+		if (m_sFollowContext.IsEmpty())
+			m_sFollowContext = "ManualCameraContext";
+		input.ActivateContext(m_sFollowContext);
+
+		// one bird for as long as the Game Master wants, no automatic switch; Q and E pick
+		m_fFollowKeyDelay -= dt;
+		bool start = m_iFollowBird < 0 || m_iFollowBird >= m_aBirds.Count();
+		if (start)
+			m_iFollowBird = 0;
+		GZ_FlockBird bird = m_aBirds[m_iFollowBird];
+		if (!bird)
+			return;
+		if (start)
+			FollowCamAngles(bird);
+
+		// while the editor is open, its camera is forced back every frame by the editor
+		// itself, so a camera of our own would be thrown out right away. We ride the
+		// editor camera instead: its input goes off, and every frame carries it to the bird
+		if (!m_EditorCam)
+		{
+			SCR_ManualCamera editorCam = SCR_CameraEditorComponent.GetCameraInstance();
+			if (editorCam)
+			{
+				m_EditorCam = editorCam;
+				m_EditorCam.GetWorldTransform(m_vEditorCamSave);
+				m_EditorCam.SetInputEnabled(false);
+				string editorContext = m_EditorCam.GZ_GetActionContextName();
+				if (!editorContext.IsEmpty())
+					m_sFollowContext = editorContext;
+				StopOwnFollowCam();
+			}
+		}
+
+		// the wheel pulls the seat closer or pushes it away, the right mouse drags it around.
+		// The wheel only says where it wants the distance to end up, and the seat glides
+		// there every frame, exactly like the editor camera's own zoom inertia does it
+		float zoomIn = input.GetActionValue("GZ_BirdsFollowZoomIn");
+		float zoomOut = input.GetActionValue("GZ_BirdsFollowZoomOut");
+		if (zoomIn != 0 || zoomOut != 0)
+			m_fFollowDistTarget = Math.Clamp(m_fFollowDistTarget * (1 + (zoomOut - zoomIn) * 0.2), 1.2, 80);
+		m_fFollowDist = Math.Lerp(m_fFollowDist, m_fFollowDistTarget, Math.Min(dt / 0.08, 1));
+		if (input.GetActionValue("GZ_BirdsFollowOrbit") > 0)
+		{
+			// the drag rides on the manual camera's own look actions, like the free camera does
+			m_fFollowYaw += input.GetActionValue("ManualCameraRotateYaw") * Math.DEG2RAD * 90 * dt;
+			m_fFollowPitch -= input.GetActionValue("ManualCameraRotatePitch") * Math.DEG2RAD * 90 * dt;
+			m_fFollowPitch = Math.Clamp(m_fFollowPitch, -1.4, 1.4);
+		}
+
+		// the seat stands behind and above the bird, wherever the drag left it, and looks at it
+		float cosPitch = Math.Cos(m_fFollowPitch);
+		vector seat = bird.m_vPos + Vector(Math.Sin(m_fFollowYaw) * cosPitch, Math.Sin(m_fFollowPitch), Math.Cos(m_fFollowYaw) * cosPitch) * m_fFollowDist;
+		vector to = bird.m_vPos - seat;
+		if (to[0] * to[0] + to[2] * to[2] > 0.01)
+		{
+			vector mat[4];
+			Math3D.DirectionAndUpMatrix(to.Normalized(), vector.Up, mat);
+			mat[3] = seat;
+			if (m_EditorCam)
+			{
+				m_EditorCam.SetWorldTransform(mat);
+			}
+			else
+			{
+				// no editor camera, so we take one of our own, like the benchmark takes it.
+				// The game pushes the player camera back every frame, so ours has to be
+				// set again every frame too
+				CameraManager manager = GetGame().GetCameraManager();
+				if (!manager)
+					return;
+				if (!m_FollowCam)
+				{
+					EntitySpawnParams params = new EntitySpawnParams();
+					params.TransformMode = ETransformMode.WORLD;
+					Math3D.MatrixIdentity4(params.Transform);
+					params.Transform[3] = bird.m_vPos + vector.Up * 2;
+					m_PrevCam = manager.CurrentCamera();
+					m_FollowCam = CameraBase.Cast(GetGame().SpawnEntity(CameraBase, GetWorld(), params));
+					if (m_FollowCam)
+						manager.SetCamera(m_FollowCam);
+				}
+				if (!m_FollowCam)
+					return;
+				m_FollowCam.SetWorldTransform(mat);
+				if (manager.CurrentCamera() != m_FollowCam)
+					manager.SetCamera(m_FollowCam);
+			}
+		}
+		DrawFollowHud(bird);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! the seat starts behind and a little above the bird, as if the cam still stood where it began
+	protected void FollowCamAngles(GZ_FlockBird bird)
+	{
+		vector fwd = bird.m_vForward;
+		fwd[1] = 0;
+		if (fwd.Length() < 0.1)
+			fwd = Vector(0, 0, 1);
+		fwd.Normalize();
+		m_fFollowYaw = Math.Atan2(-fwd[0], -fwd[2]);
+		m_fFollowPitch = 0.45;
+		m_fFollowDist = 3;
+		m_fFollowDistTarget = 3;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! wishOff: the whole thing ends and the wish goes with it. False only parks it while the
+	//! flock is out of sight, so it starts again by itself when the flock is shown once more
+	protected void StopFollowCam(bool wishOff = true)
+	{
+		// the editor camera goes back to where it stood, and its input comes back
+		if (m_EditorCam)
+		{
+			m_EditorCam.SetWorldTransform(m_vEditorCamSave);
+			m_EditorCam.SetInputEnabled(true);
+			m_EditorCam = null;
+		}
+		StopOwnFollowCam();
+		RemoveFollowKeys();
+		m_iFollowBird = -1;
+		m_fFollowKeyDelay = 0;
+		m_aFollowHud.Clear();
+		if (wishOff)
+			m_bFollowCam = false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! only the camera of our own, without touching the editor camera: the editor took its
+	//! camera back, so ours is not needed anymore
+	protected void StopOwnFollowCam()
+	{
+		if (m_FollowCam)
+		{
+			CameraManager manager = GetGame().GetCameraManager();
+			if (manager && m_PrevCam)
+				manager.SetCamera(m_PrevCam);
+			SCR_EntityHelper.DeleteEntityAndChildren(m_FollowCam);
+		}
+		m_FollowCam = null;
+		m_PrevCam = null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The Game Master context menu calls this: the view rides behind one bird after the other
+	//! while the flock is in reach, and the same entry hands the view back
+	void ToggleFollowCam()
+	{
+		if (m_bFollowCam)
+		{
+			StopFollowCam();
+			return;
+		}
+		m_bFollowCam = true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Q, E and X sit on the actions of our own input context (Configs/System/chimeraInputCommon.conf),
+	//! so they fire while the cam runs, however the Game Master looks at the world
+	protected void RegisterFollowKeys()
+	{
+		InputManager input = GetGame().GetInputManager();
+		if (!input)
+			return;
+		input.AddActionListener("GZ_BirdsFollowPrev", EActionTrigger.DOWN, OnFollowPrev);
+		input.AddActionListener("GZ_BirdsFollowNext", EActionTrigger.DOWN, OnFollowNext);
+		input.AddActionListener("GZ_BirdsFollowExit", EActionTrigger.DOWN, OnFollowExit);
+		m_bFollowKeys = true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RemoveFollowKeys()
+	{
+		InputManager input = GetGame().GetInputManager();
+		if (!input || !m_bFollowKeys)
+			return;
+		input.RemoveActionListener("GZ_BirdsFollowPrev", EActionTrigger.DOWN, OnFollowPrev);
+		input.RemoveActionListener("GZ_BirdsFollowNext", EActionTrigger.DOWN, OnFollowNext);
+		input.RemoveActionListener("GZ_BirdsFollowExit", EActionTrigger.DOWN, OnFollowExit);
+		m_bFollowKeys = false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnFollowPrev()
+	{
+		FollowStep(-1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnFollowNext()
+	{
+		FollowStep(1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! X hands the view back: the GM camera where it stood, and the editor again when it was
+	//! closed while the ride kept going, so X always returns to the Game Master
+	protected void OnFollowExit()
+	{
+		SCR_EditorManagerEntity editorManager = SCR_EditorManagerEntity.GetInstance();
+		bool editorClosed = false;
+		if (editorManager && !editorManager.IsOpened())
+			editorClosed = true;
+		StopFollowCam();
+		if (editorClosed)
+			editorManager.Open();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! One keypress, one bird: the cooldown keeps a held Q or E from running through the flock
+	protected void FollowStep(int step)
+	{
+		if ((!m_FollowCam && !m_EditorCam) || m_aBirds.IsEmpty() || m_fFollowKeyDelay > 0)
+			return;
+		m_fFollowKeyDelay = 0.25;
+		int count = m_aBirds.Count();
+		m_iFollowBird = m_iFollowBird + step;
+		if (m_iFollowBird < 0)
+			m_iFollowBird = count - 1;
+		if (m_iFollowBird >= count)
+			m_iFollowBird = 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The corner table of the follow cam: the followed bird, and the values behind its choices
+	protected void DrawFollowHud(GZ_FlockBird bird)
+	{
+		if (m_aFollowHud.IsEmpty())
+		{
+			for (int i = 0; i < 9; i++)
+				m_aFollowHud.Insert(DebugTextScreenSpace.Create(GetWorld(), "", DebugTextFlags.DEFAULT, 20, 60 + i * 22, 13, 0xFFC8D0DC, 0xE61B1F27));
+		}
+		m_aFollowHud[0].SetText(string.Format(" GZ bird cam: bird %1 of %2, Q/E: previous/next, wheel: zoom, right mouse: orbit, X: exit ", bird.m_iId, m_aBirds.Count()));
+		m_aFollowHud[1].SetText(string.Format(" state %1, %2 for %3 s ", StateName(bird), ActName(bird), (int)Math.Round(bird.m_fTime)));
+		m_aFollowHud[2].SetText(string.Format(" speed %1 m/s, %2 m up, seat %3 ", (int)Math.Round(bird.m_vVel.Length()), (int)Math.Round(bird.m_vPos[1] - bird.m_fGround), PerchName(bird)));
+		m_aFollowHud[3].SetText(string.Format(" round %1, airborne %2, wire round %3 ", m_iRound, YesNo(m_bAirborne), YesNo(m_bWireRound)));
+		m_aFollowHud[4].SetText(string.Format(" seat chances in percent: high %1, wire %2, pole %3 ", (int)Math.Round(m_fHighShare * 100), (int)Math.Round(m_fWireShare * 100), (int)Math.Round(m_fPoleShare * 100)));
+		m_aFollowHud[5].SetText(string.Format(" own rhythm %1, perch radius %2 m, perch gap %3 cm ", YesNo(m_bOwnRhythm), (int)Math.Round(m_fPerchRadius), (int)Math.Round(m_fPerchGap * 100)));
+		m_aFollowHud[6].SetText(string.Format(" air time %1 s, ground time %2 s, feed radius %3 m ", (int)Math.Round(m_fAirTime), (int)Math.Round(m_fGroundTime), (int)Math.Round(m_fFeedRadius)));
+		m_aFollowHud[7].SetText(string.Format(" this round: wire %1, pole %2, roof %3, nest %4, ground %5 ", m_iSeatWire, m_iSeatPole, m_iSeatRoof, m_iSeatNest, m_iSeatGround));
+		m_aFollowHud[8].SetText(string.Format(" found: %1 wires, %2 poles, %3 roofs, %4 birds ", m_aWires.Count(), m_aPoles.Count(), m_aRoofs.Count(), m_aBirds.Count()));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string StateName(GZ_FlockBird bird)
+	{
+		switch (bird.m_eState)
+		{
+		case GZ_EBirdState.GROUND:
+			return "on the ground";
+		case GZ_EBirdState.TAKEOFF:
+			return "taking off";
+		case GZ_EBirdState.FLY:
+			return "flying";
+		case GZ_EBirdState.LAND:
+			return "landing";
+		case GZ_EBirdState.TOUCHDOWN:
+			return "touching down";
+		}
+		return "unknown";
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string ActName(GZ_FlockBird bird)
+	{
+		switch (bird.m_eAct)
+		{
+		case GZ_EBirdAct.STAND:
+			return "standing";
+		case GZ_EBirdAct.LOOK:
+			return "looking";
+		case GZ_EBirdAct.PECK:
+			return "pecking";
+		case GZ_EBirdAct.WALK:
+			return "walking";
+		case GZ_EBirdAct.HOP:
+			return "hopping";
+		case GZ_EBirdAct.RUN:
+			return "running";
+		case GZ_EBirdAct.BOW:
+			return "bowing";
+		case GZ_EBirdAct.BATHE:
+			return "bathing";
+		case GZ_EBirdAct.FEED:
+			return "feeding";
+		case GZ_EBirdAct.SING:
+			return "singing";
+		case GZ_EBirdAct.PREEN:
+			return "preening";
+		case GZ_EBirdAct.FLAP:
+			return "flapping";
+		}
+		return "idle";
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string PerchName(GZ_FlockBird bird)
+	{
+		switch (bird.m_ePerch)
+		{
+		case GZ_EBirdPerch.GROUND:
+			return "ground";
+		case GZ_EBirdPerch.WIRE:
+			return "wire";
+		case GZ_EBirdPerch.POLE:
+			return "pole";
+		case GZ_EBirdPerch.NEST:
+			return "nest";
+		}
+		return "none";
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string YesNo(bool value)
+	{
+		if (value)
+			return "yes";
+		return "no";
 	}
 
 	//------------------------------------------------------------------------------------------------
